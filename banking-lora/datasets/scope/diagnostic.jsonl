@@ -1,0 +1,50 @@
+{"id": "processed-valid-line-63", "text": "Can I change my PIN without being physically present?", "expected": "change_pin", "source_intent": "change_pin"}
+{"id": "processed-valid-line-12", "text": "Are there any specific cash machines that I have to go to in order to change my PIN?", "expected": "change_pin", "source_intent": "change_pin"}
+{"id": "processed-valid-line-11", "text": "How do I go about changing my PIN?", "expected": "change_pin", "source_intent": "change_pin"}
+{"id": "processed-valid-line-82", "text": "Set a new PIN please.", "expected": "change_pin", "source_intent": "change_pin"}
+{"id": "processed-valid-line-37", "text": "I just got my new card and tried using it and it was declined?", "expected": "declined_card_payment", "source_intent": "declined_card_payment"}
+{"id": "processed-valid-line-35", "text": "I was just shopping and my payment was declined in a store!  It was very embarrassing, what is going on and when will it be fixed?", "expected": "declined_card_payment", "source_intent": "declined_card_payment"}
+{"id": "processed-valid-line-87", "text": "I made a card payment but it didn't work. Why not?", "expected": "declined_card_payment", "source_intent": "declined_card_payment"}
+{"id": "processed-valid-line-31", "text": "I was out today looking forward to paying with my new card, turns out the payment kept getting declined. This is really sad, what's going on?", "expected": "declined_card_payment", "source_intent": "declined_card_payment"}
+{"id": "processed-valid-line-9", "text": "I tried and tried, but I could not complete my transfer. Tell me what is wrong.", "expected": "failed_transfer", "source_intent": "failed_transfer"}
+{"id": "processed-valid-line-78", "text": "Your system is broken. My transfers keep failing, 5 times now.", "expected": "failed_transfer", "source_intent": "failed_transfer"}
+{"id": "processed-valid-line-8", "text": "What stopped my transfer, from being accepted?", "expected": "failed_transfer", "source_intent": "failed_transfer"}
+{"id": "processed-valid-line-53", "text": "My transfer failed, why did that happen?", "expected": "failed_transfer", "source_intent": "failed_transfer"}
+{"id": "processed-valid-line-20", "text": "My wallet was stolen, along with my cards. How do I put a freeze on my cards and order a new one?", "expected": "lost_or_stolen_card", "source_intent": "lost_or_stolen_card"}
+{"id": "processed-valid-line-95", "text": "My card has been lost / stolen", "expected": "lost_or_stolen_card", "source_intent": "lost_or_stolen_card"}
+{"id": "processed-valid-line-21", "text": "What are the steps I need to do if I have a stolen card?", "expected": "lost_or_stolen_card", "source_intent": "lost_or_stolen_card"}
+{"id": "processed-valid-line-43", "text": "My card is stolen.  Help!", "expected": "lost_or_stolen_card", "source_intent": "lost_or_stolen_card"}
+{"id": "processed-valid-line-47", "text": "Please tell me how to get a refund for something I bought.", "expected": "request_refund", "source_intent": "request_refund"}
+{"id": "processed-valid-line-90", "text": "Hello-Can you please help me get a refund from this merchant?  I ordered a product and would like to return it. I have been unsuccessful in getting the merchant to return my request for the past several days.  I understand it can take up to 45 days to process the dispute and issue a refund, however, if this can be expedited faster it would be very helpful to me.", "expected": "request_refund", "source_intent": "request_refund"}
+{"id": "processed-valid-line-5", "text": "Can I request a refund", "expected": "request_refund", "source_intent": "request_refund"}
+{"id": "processed-valid-line-100", "text": "Hello I changed my mind and really need a refund on something I bought recently. Can you please cancel the transaction and get me my money back. Please it's urgent.", "expected": "request_refund", "source_intent": "request_refund"}
+{"id": "banking77-train-index-4919", "text": "I tried to withdraw cash and got declined, why is that?", "expected": "out_of_scope", "source_intent": "declined_cash_withdrawal"}
+{"id": "banking77-train-index-5990", "text": "I can't figure out why a transfer is still pending?", "expected": "out_of_scope", "source_intent": "pending_transfer"}
+{"id": "banking77-train-index-2078", "text": "Am I able to cancel a transfer I just made", "expected": "out_of_scope", "source_intent": "cancel_transfer"}
+{"id": "banking77-train-index-5674", "text": "I don't see my refund money yet in my account. I asked the merchant a while ago for a refund, so I don't know what's taking so long.  Can you look into it and see if the money is there, just not in my account yet?", "expected": "out_of_scope", "source_intent": "Refund_not_showing_up"}
+{"id": "banking77-train-index-1668", "text": "I mistook my pin and now I am locked.  Can you unlock me?", "expected": "out_of_scope", "source_intent": "pin_blocked"}
+{"id": "banking77-train-index-5251", "text": "My phone was stolen, what should I do first?", "expected": "out_of_scope", "source_intent": "lost_or_stolen_phone"}
+{"id": "banking77-train-index-1", "text": "What can I do if my card still hasn't arrived after 2 weeks?", "expected": "out_of_scope", "source_intent": "card_arrival"}
+{"id": "banking77-train-index-9516", "text": "Do I need to do something to get a new card once it expires?", "expected": "out_of_scope", "source_intent": "card_about_to_expire"}
+{"id": "banking77-train-index-4545", "text": "I can use this card at which ATMs?", "expected": "out_of_scope", "source_intent": "atm_support"}
+{"id": "banking77-train-index-2511", "text": "There was a fee charged when I paid with my card.", "expected": "out_of_scope", "source_intent": "card_payment_fee_charged"}
+{"id": "banking77-train-index-6246", "text": "What do I do now my credit card has been swallowed by the ATM?", "expected": "out_of_scope", "source_intent": "card_swallowed"}
+{"id": "banking77-train-index-3651", "text": "I am here to change my adress.", "expected": "out_of_scope", "source_intent": "edit_personal_details"}
+{"id": "banking77-train-index-292", "text": "What is my money worth in other countries?", "expected": "out_of_scope", "source_intent": "exchange_rate"}
+{"id": "banking77-train-index-2998", "text": "I would like to order a virtual card, where can I get one?", "expected": "out_of_scope", "source_intent": "getting_virtual_card"}
+{"id": "banking77-train-index-5093", "text": "Could you please tell me why my purchases from this morning say payment is pending?", "expected": "out_of_scope", "source_intent": "pending_card_payment"}
+{"id": "banking77-train-index-6137", "text": "How do I deactivate my account?", "expected": "out_of_scope", "source_intent": "terminate_account"}
+{"id": "banking77-train-index-7162", "text": "There is a fee for a transfer, please explain that to me.", "expected": "out_of_scope", "source_intent": "transfer_fee_charged"}
+{"id": "banking77-train-index-9770", "text": "What do you require for identity verification?", "expected": "out_of_scope", "source_intent": "verify_my_identity"}
+{"id": "banking77-train-index-4100", "text": "Is there a way I can have a mastercard?", "expected": "out_of_scope", "source_intent": "visa_or_mastercard"}
+{"id": "banking77-train-index-2331", "text": "Why did I only receive a partial amount of what I tried to withdraw?", "expected": "out_of_scope", "source_intent": "wrong_amount_of_cash_received"}
+{"id": "written-01", "text": "It didn’t work this morning. Can you help?", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-02", "text": "I need help with a card issue.", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-03", "text": "The app said no. What should I do now?", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-04", "text": "Something happened to my money yesterday.", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-05", "text": "Can you help me sort out a payment?", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-06", "text": "I need to change something on my account.", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-07", "text": "Which number should I call about a transaction?", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-08", "text": "Can you check what happened when I tried again?", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-09", "text": "I have a question about something I sent.", "expected": "needs_clarification", "source_intent": null}
+{"id": "written-10", "text": "There is a problem with my purchase. What can I do?", "expected": "needs_clarification", "source_intent": null}

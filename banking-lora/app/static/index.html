@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Intake · Banking ticket classifier</title><link rel="stylesheet" href="/static/workspace.css">
+  <script defer src="/static/workspace.js"></script>
+</head>
+<body>
+<header><div class="bar"><div class="brand"><span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>Intake</div><div class="tools"><span id="status">Checking model…</span><a href="/docs">API docs</a></div></div></header>
+<main>
+  <h1>Ticket classifier<span>.</span></h1>
+  <p class="intro">See how the local banking model interprets a customer’s message.</p>
+  <div class="workspace">
+    <form id="form">
+      <label for="ticket">Customer message</label>
+      <textarea id="ticket" placeholder="Describe what happened in the customer's own words…" required></textarea>
+      <div class="actions"><span id="count">0 characters</span><button id="submit" type="submit" disabled>Classify ticket</button></div>
+    </form>
+    <section class="result" aria-labelledby="result-heading" aria-live="polite">
+      <div class="panel-heading"><h2 id="result-heading">Classification</h2><span id="version"></span></div>
+      <div class="readout"><span class="signal" aria-hidden="true"><i></i><i></i><i></i></span>
+        <h3 id="outcome">Awaiting ticket</h3>
+        <p id="detail">Submit a message to see its predicted intent.</p>
+        <code id="label" hidden></code>
+      </div>
+    </section>
+  </div>
+  <section class="examples" aria-labelledby="examples-heading">
+    <h2 id="examples-heading">Try an example</h2>
+    <div class="samples">
+      <button type="button" class="sample"><strong>Card security</strong><span>Someone stole my debit card.</span></button>
+      <button type="button" class="sample"><strong>Account services</strong><span>How do I deactivate my account?</span></button>
+      <button type="button" class="sample"><strong>Missing details</strong><span>I need help with a card issue.</span></button>
+    </div>
+  </section>
+</main>
+</body>
+</html>

@@ -1,0 +1,38 @@
+# Python environments, caches, and local tools
+.venv/
+venv/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.ruff_cache/
+.cache/
+.DS_Store
+.idea/
+.vscode/
+.env
+.env.*
+!.env.example
+*.log
+*.pem
+*.key
+
+# Re-download the original model and raw dataset using the README commands.
+/banking-lora/models/
+/banking-lora/datasets/raw/
+
+# Keep only the final, small serving adapter. All other weights are local.
+*.safetensors
+*.gguf
+*.bin
+*.pt
+*.pth
+*.ckpt
+/banking-lora/adapters/*
+!/banking-lora/adapters/banking-v4/
+/banking-lora/adapters/banking-v4/*
+!/banking-lora/adapters/banking-v4/adapter_config.json
+!/banking-lora/adapters/banking-v4/adapters.safetensors
+
+# Local inference and experiment output
+/banking-lora/results/local-*.csv
+*.sqlite*

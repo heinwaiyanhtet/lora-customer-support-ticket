@@ -1,0 +1,201 @@
+test_line,ticket,expected,parent_raw,adapter_raw,outcome
+1,"My entire gym bag, including my wallet, was stolen out of my locker today. Everything in my wallet is gone - how do I block the card to make it can't be used?",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+2,I can't find my card and think it may have been stolen.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+3,"Someone stole my card. I need to report it stolen. I made a police report already, but how do I report it with you?",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+4,"I cant find my card, it's gone.",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+5,My card is lost! What can I do?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+6,I lost my card,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+7,Oh no!  I lost my card!  Help!,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+8,"I believe my card has been stolen, what can I do about this situation? It's urgent.",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+9,Help! Someone stole my card!,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+10,Help.  I have a stolen card!,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+11,"card is lost, please help",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+12,How do I report my card stolen?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+13,My card is gone I think it was stolen,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+14,Is a copy of the police report necessary for completing the report process?,lost_or_stolen_card,request_refund,request_refund,both_wrong
+15,I lost my wallet today with all my credit cards. Will you please block the card and send a replacement?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+16,How do I deal with a stolen card?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+17,Can you freeze my card it was stolen,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+18,Help!  I can't find my card.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+19,What should I do if I lost my card?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+20,I need help with a lost card,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+21,I think my card was stolen.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+22,"Someone stole my wallet earlier today, not sure exactly when, probably on Piccadilly circus. Can you check if there were any attempts to use the card and obviously block it?",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+23,I think I lost my card . I dont know how long it has been missing. Can you see if maybe someone else has been using it?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+24,How can I freeze a stolen card?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+25,What should I do if my card is missing?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+26,My bags were stolen. I need a new card but need to cancel the stolen one.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+27,Somehow I am missing my card.  What should I do?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+28,My card was taken from me,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+29,My card got lost.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+30,Some idiot stole my card.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+31,How do I report my card lost or stolen?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+32,My card is lost! What do I do now?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+33,I'm in Spain and my stuff has been stolen. My card was with it and I need a new one shipped and the old one frozen.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+34,I believe my credit card was stolen.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+35,How do I report a stolen card?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+36,"Somebody has stolen my card, I need help please.",lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+37,I cannot find my credit card.,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+38,Are you able to locate my card?,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+39,My card got stolen!,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+40,Help me please!  My card was stolen!,lost_or_stolen_card,lost_or_stolen_card,lost_or_stolen_card,both_correct
+41,"Hello- It is urgent I get a refund on this product. The merchant has not been helpful, what can I do now to get this resolved ASAP?",request_refund,request_refund,request_refund,both_correct
+42,Can I receive a refund for my item?,request_refund,lost_or_stolen_card,request_refund,fixed
+43,Get an item refund,request_refund,request_refund,request_refund,both_correct
+44,Would I be able to get a refund for something I bought?,request_refund,lost_or_stolen_card,request_refund,fixed
+45,I need to do a refund,request_refund,lost_or_stolen_card,request_refund,fixed
+46,I need a refund on an item I have not received.  Am I able to simply cancel the payment?  I don't know how to do this.,request_refund,lost_or_stolen_card,request_refund,fixed
+47,I would like a refund for something I bought,request_refund,lost_or_stolen_card,request_refund,fixed
+48,I want to return an item.,request_refund,request_refund,request_refund,both_correct
+49,Can I have a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+50,"I wasn't charged the correct amount for an item I purchased, how can I fix this?",request_refund,lost_or_stolen_card,request_refund,fixed
+51,Hi there! I need to cancel an order I recently made and start processing a refund. Can you please help me with this and set up the refund as soon as possible? It's very urgent.,request_refund,request_refund,request_refund,both_correct
+52,Please stop my purchase.,request_refund,lost_or_stolen_card,request_refund,fixed
+53,I want a refund because my package has been taking too long to arrive. How do I go about doing that?,request_refund,request_refund,request_refund,both_correct
+54,How do I apply for a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+55,Can I have an item refunded?,request_refund,lost_or_stolen_card,request_refund,fixed
+56,"I ordered something ages ago online but it's simply not arriving. I've got enough! Give me back my money, I'm not paying these people.",request_refund,lost_or_stolen_card,request_refund,fixed
+57,What do I need to do to get a refund?,request_refund,request_refund,request_refund,both_correct
+58,I need a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+59,"I am unhappy with my purchase, how do I cancel the order?",request_refund,lost_or_stolen_card,request_refund,fixed
+60,I bought something but now I would like a refund. How do I do that?,request_refund,request_refund,request_refund,both_correct
+61,How do I get refunded?,request_refund,lost_or_stolen_card,request_refund,fixed
+62,Can you cancel my purchase?,request_refund,declined_card_payment,request_refund,fixed
+63,How do I cancel a previous purchase,request_refund,lost_or_stolen_card,request_refund,fixed
+64,I would appreciate it if I could get an item refunded,request_refund,request_refund,request_refund,both_correct
+65,How do I claim a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+66,"I don't want the item, I bought it on accident, can I get a refund?",request_refund,lost_or_stolen_card,request_refund,fixed
+67,Hello I changed my mind and really need a refund on one of things I bought recently. Can you please cancel the transaction and get my money back. Please it's urgent.,request_refund,request_refund,request_refund,both_correct
+68,I would like a refund on one of your products that has been sold to me,request_refund,lost_or_stolen_card,request_refund,fixed
+69,I am not Happy with this product can i get a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+70,I want this amount reversed out of my account.,request_refund,request_refund,request_refund,both_correct
+71,Hello! I recently made a purchase and I'm needing to cancel my order and process a refund as soon as possible.,request_refund,request_refund,request_refund,both_correct
+72,I want to reverse a purchase. Can I cancel it?,request_refund,declined_card_payment,request_refund,fixed
+73,I am chatting about an order from a long while back.  I never got it to this day and am deeply upset by this!  I want all of my money back!  I just can not accept paying for something I never got.,request_refund,lost_or_stolen_card,request_refund,fixed
+74,I bought this item and was charged the wrong amount can I get a refund?,request_refund,lost_or_stolen_card,request_refund,fixed
+75,I would like to cancel a payment. I purchased something several days ago and i still have not received it.,request_refund,declined_card_payment,request_refund,fixed
+76,What's the refund process?,request_refund,request_refund,request_refund,both_correct
+77,I want a refund for my purchase,request_refund,lost_or_stolen_card,request_refund,fixed
+78,How can I process a refund for something I purchased?,request_refund,lost_or_stolen_card,request_refund,fixed
+79,I want to get an item refunded,request_refund,lost_or_stolen_card,request_refund,fixed
+80,I need to cancel a purchase I made.,request_refund,declined_card_payment,request_refund,fixed
+81,My credit card was declined.,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+82,The new card that was just sent to me was declined multiple times yesterday when I tried to use it at a restaurant to pay for my dinner.  I am really disappointed  and embarrassed that my card was denied when I tried to use it to pay for my friend's birthday dinner.,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+83,Why was my card payment declined?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+84,I was trying to purchase something at the store today and my card has been declined.  Why has this happened?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+85,"My payment has been declined, I thought this issue was fixed!",declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+86,My card was declined in a shop,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+87,Why did it decline my payment?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+88,My card declined,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+89,Can you look at my account ans see why my card was declined,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+90,"I was out today looking forward to pay with my new card, turns out the payment just kept getting declined. This is really sad, what's going on?",declined_card_payment,lost_or_stolen_card,declined_card_payment,fixed
+91,Why was a transaction on my card declined?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+92,My new card keeps getting declined. I was very excited to use it for the first time today. Why is this doing this?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+93,"My latest payment was declined, I was told everything was back to working order. What happened?",declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+94,I know I have enough funds in my account but my card payment hasn't worked for some reason. What do I do?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+95,Why doesn't the card payment work,declined_card_payment,failed_transfer,declined_card_payment,fixed
+96,I'm really stuck. I don't know why but my card payment has not gone through.,declined_card_payment,failed_transfer,declined_card_payment,fixed
+97,"I have a card payment that was declined, but why?",declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+98,Do you know why my card payment did not work?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+99,Something is wrong with my payment account since it has been declined,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+100,Why are you declining my payment? Everything was fine.,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+101,I don't know why my payment didn't work.,declined_card_payment,lost_or_stolen_card,declined_card_payment,fixed
+102,My card payment did not work.,declined_card_payment,failed_transfer,declined_card_payment,fixed
+103,Why is my debit card being declined when I have money?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+104,My card was not accepted.,declined_card_payment,lost_or_stolen_card,declined_card_payment,fixed
+105,I have no idea why my card payment did not work.,declined_card_payment,failed_transfer,declined_card_payment,fixed
+106,"My card payment didn't work, can you help?",declined_card_payment,failed_transfer,declined_card_payment,fixed
+107,"My card was rejected at the store for some reason, can you look into this for me?",declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+108,Please explain why my card was declined?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+109,"Hello, I am facing the issue with my new card as payments are declining again and again. Please help me in this issue.",declined_card_payment,lost_or_stolen_card,declined_card_payment,fixed
+110,Do you know why my card payment is declined?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+111,Why was my Payment declined,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+112,They declined my card payment.,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+113,Why has my card payment been declined?,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+114,"I finally got my new card and was very excited to use it today. However, my payment kept declining. What is happening?",declined_card_payment,failed_transfer,declined_card_payment,fixed
+115,My card payment did not complete.,declined_card_payment,failed_transfer,declined_card_payment,fixed
+116,My card didn't work in one of the shops.,declined_card_payment,lost_or_stolen_card,declined_card_payment,fixed
+117,Card payment declined?,declined_card_payment,failed_transfer,declined_card_payment,fixed
+118,"I tried using my card and it kept getting declined, Why?",declined_card_payment,failed_transfer,declined_card_payment,fixed
+119,How do you fix  my card payment?,declined_card_payment,failed_transfer,declined_card_payment,fixed
+120,Why do you keep declining my payment? I tried several times already with this card and it's just not working,declined_card_payment,declined_card_payment,declined_card_payment,both_correct
+121,What kind of cash machines would allow me to change my PIN?,change_pin,change_pin,change_pin,both_correct
+122,Where do I change my PIN?,change_pin,change_pin,change_pin,both_correct
+123,Is the bank the only place I can change my PIN>,change_pin,change_pin,change_pin,both_correct
+124,"If I am overseas, how do I change my pin?",change_pin,change_pin,change_pin,both_correct
+125,Can i change my PIN at the ATM?,change_pin,change_pin,change_pin,both_correct
+126,How might  I change my PIN?,change_pin,change_pin,change_pin,both_correct
+127,I would like to change my PIN but I am not currently in the country.,change_pin,change_pin,change_pin,both_correct
+128,I would like to change my card PIN.,change_pin,change_pin,change_pin,both_correct
+129,I want to set a new PIN,change_pin,change_pin,change_pin,both_correct
+130,"I desperately need to change my PIN, but I'm overseas on vacation right now. How can I do this?",change_pin,change_pin,change_pin,both_correct
+131,I need a new Pin how do I go about that?,change_pin,change_pin,change_pin,both_correct
+132,Is there a location near me that i can change my PIN?,change_pin,change_pin,change_pin,both_correct
+133,In what ATM can I change my pin?,change_pin,change_pin,change_pin,both_correct
+134,I'd like to make a new PIN selection.,change_pin,change_pin,change_pin,both_correct
+135,How do I set a new pin?,change_pin,change_pin,change_pin,both_correct
+136,How do I update my PIN to a new number?,change_pin,change_pin,change_pin,both_correct
+137,How can I change my Tholepin ?,change_pin,change_pin,change_pin,both_correct
+138,My new pin needs to be set.,change_pin,change_pin,change_pin,both_correct
+139,I want to choose a different PIN.,change_pin,change_pin,change_pin,both_correct
+140,I would like to change my pin.,change_pin,change_pin,change_pin,both_correct
+141,Am I able to change my PIN at any cash machines?,change_pin,change_pin,change_pin,both_correct
+142,I am travelling for two more weeks but really need to change my PIN asap. What do I do?,change_pin,change_pin,change_pin,both_correct
+143,I need to change my PIN. Can I do that at a cash machine?,change_pin,change_pin,change_pin,both_correct
+144,Do cash machines let me change my pin?,change_pin,change_pin,change_pin,both_correct
+145,How do I change my PIN?,change_pin,change_pin,change_pin,both_correct
+146,I need to change my PIN.,change_pin,change_pin,change_pin,both_correct
+147,May I receive a different card pin,change_pin,change_pin,change_pin,both_correct
+148,What do I need to do to change my PIN?,change_pin,change_pin,change_pin,both_correct
+149,Help me set up a new PIN?,change_pin,change_pin,change_pin,both_correct
+150,Which cash machines will allow me to change my PIN?,change_pin,change_pin,change_pin,both_correct
+151,"I am in Austria right now. I need to change my PIN ASAP, so can I still do this from here?",change_pin,change_pin,change_pin,both_correct
+152,Where can I find instructions to change my PIN?,change_pin,change_pin,change_pin,both_correct
+153,I need to change my pin but I am on the road.,change_pin,change_pin,change_pin,both_correct
+154,How do I update the PIN on my account?,change_pin,change_pin,change_pin,both_correct
+155,I need a new PIN.,change_pin,change_pin,change_pin,both_correct
+156,Show me how to change my pin?,change_pin,change_pin,change_pin,both_correct
+157,Please tell me which cash machines will allow me to change my pin.,change_pin,change_pin,change_pin,both_correct
+158,What steps do I need to take to change my card PIN?,change_pin,change_pin,change_pin,both_correct
+159,How to change the PIN on my card?,change_pin,change_pin,change_pin,both_correct
+160,How can I change the PIN?  Do I have to go to a real bank?,change_pin,change_pin,change_pin,both_correct
+161,dont understand why transfer failed,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+162,Please help me make a transfer. I keep receiving an error and I'm trying to make the initial mortgage payment for a flat I'm buying. What is the deal here?,failed_transfer,failed_transfer,failed_transfer,both_correct
+163,My transfer didn't work,failed_transfer,failed_transfer,failed_transfer,both_correct
+164,"Fix your system. I can't make transfers, I've tried like 5 times already.",failed_transfer,failed_transfer,failed_transfer,both_correct
+165,Tell me why my transfer failed!,failed_transfer,failed_transfer,failed_transfer,both_correct
+166,My transfer did not go through.,failed_transfer,failed_transfer,failed_transfer,both_correct
+167,Why was I not able to complete a transfer?,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+168,Can you help me figure out what's happening? I'm trying to transfer money to a friend but it keeps getting returned. I'm not sure what i'm doing wrong.,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+169,Why did my transfer not go through?,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+170,My transfer didn't go through.,failed_transfer,failed_transfer,failed_transfer,both_correct
+171,I could not get my transfer to happen correctly and was wondering why?,failed_transfer,failed_transfer,failed_transfer,both_correct
+172,how come my transfer didn't work,failed_transfer,failed_transfer,failed_transfer,both_correct
+173,"I transferred my funds, why did it not go through?",failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+174,Why has my transfer failed?,failed_transfer,failed_transfer,failed_transfer,both_correct
+175,Why did my transfer fail?,failed_transfer,failed_transfer,failed_transfer,both_correct
+176,Why hasn't my transfer been made?,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+177,My transfer will not go through.,failed_transfer,failed_transfer,failed_transfer,both_correct
+178,My transfer keeps failing and I just want to transfer the money can you please make it work?,failed_transfer,failed_transfer,failed_transfer,both_correct
+179,"The transfer keeps failing , I tried to transfer some money to friends this morning but it keeps getting rejected for some reason, Would you please check the issue ?",failed_transfer,failed_transfer,failed_transfer,both_correct
+180,Why would a transfer fail?,failed_transfer,failed_transfer,failed_transfer,both_correct
+181,What are your policies for card transfers?,failed_transfer,failed_transfer,request_refund,regression
+182,Is the system down? I've been trying to do a transfer and have failed?,failed_transfer,failed_transfer,failed_transfer,both_correct
+183,I tried to make a transfer but it failed,failed_transfer,failed_transfer,failed_transfer,both_correct
+184,Why couldn't I complete a transfer?,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+185,My transfer appeared not to work.,failed_transfer,failed_transfer,failed_transfer,both_correct
+186,What is stopping my money from transferring?,failed_transfer,lost_or_stolen_card,failed_transfer,fixed
+187,"Hi, I'm buying a flat and I'm trying to get my mortgage to go though. Every time I check I simply get an error message. Is there any way you can help me get this money transferred over. Thanks!",failed_transfer,request_refund,request_refund,both_wrong
+188,My attempted transfer failed.,failed_transfer,failed_transfer,failed_transfer,both_correct
+189,"I can not seem to make a successful transfer, can you tell me what I'm doing wrong?",failed_transfer,failed_transfer,failed_transfer,both_correct
+190,"Please help me as i am continuously facing the issue in transferring money to my friends, as all my transactions are getting failed.",failed_transfer,failed_transfer,failed_transfer,both_correct
+191,"I am trying to make a transfer and am unsuccessful, can you please tell me why?",failed_transfer,failed_transfer,failed_transfer,both_correct
+192,My transfer did not seem to work.,failed_transfer,failed_transfer,failed_transfer,both_correct
+193,"I've now been trying to do a really standard transfer 5 times already. What's going on, is your system broken or something?!",failed_transfer,failed_transfer,failed_transfer,both_correct
+194,help me with my transfer,failed_transfer,failed_transfer,failed_transfer,both_correct
+195,Says my transfer can't be completed?,failed_transfer,failed_transfer,failed_transfer,both_correct
+196,can you tell me why my transfer failed?,failed_transfer,failed_transfer,failed_transfer,both_correct
+197,Why didn't my transfer go through?,failed_transfer,failed_transfer,failed_transfer,both_correct
+198,I've attempted to do a very standard transfer and have tried 5 times at this point. Can you tell me what the issue is? Is the system down?,failed_transfer,failed_transfer,failed_transfer,both_correct
+199,Can you provide a reason as to why my transfer did not work?,failed_transfer,failed_transfer,failed_transfer,both_correct
+200,I tried to transfer money and it did not work.,failed_transfer,failed_transfer,failed_transfer,both_correct

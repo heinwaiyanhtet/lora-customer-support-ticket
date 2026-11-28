@@ -1,0 +1,4 @@
+mlx-lm[train]==0.32.2
+fastapi==0.165.0
+uvicorn==0.55.0
+scikit-learn==1.9.1

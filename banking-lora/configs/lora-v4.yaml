@@ -1,0 +1,24 @@
+# One pass over v4, starting from the v3 seven-label adapter.
+model: ./models/parent
+data: ./datasets/banking-v4
+resume_adapter_file: ./adapters/banking-v3/adapters.safetensors
+adapter_path: ./adapters/banking-v4
+train: true
+fine_tune_type: lora
+seed: 45
+batch_size: 1
+iters: 822
+learning_rate: 0.00005
+num_layers: 8
+lora_parameters:
+  keys: [self_attn.q_proj, self_attn.v_proj]
+  rank: 8
+  dropout: 0.05
+  scale: 2.0
+mask_prompt: true
+max_seq_length: 384
+grad_checkpoint: true
+steps_per_report: 50
+steps_per_eval: 274
+val_batches: -1
+save_every: 411
