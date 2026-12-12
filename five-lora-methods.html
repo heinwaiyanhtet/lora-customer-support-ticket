@@ -1,0 +1,377 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Five ways to fine-tune a model | LoRA for beginners</title>
+<style>
+:root{--ink:#172729;--sub:#475e5b;--green:#00695c;--mint:#e6f4ef;--line:#c3cfcc;--soft:#f2f5f4;--paper:#fff}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:var(--paper);font:16px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1096px;margin:auto;padding:0 36px 35px}
+header,nav,.brand,.key,.key span,.choices,.picker,.scales{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+header{justify-content:space-between;font-size:14px;border-bottom:1px solid var(--ink);padding:19px 0}
+.brand{gap:9px;font-weight:700}
+a,summary{color:var(--green);text-underline-offset:3px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+h1,h2,h3,p,figure,dl,dd,fieldset{margin:0}
+h1,h2,h3{line-height:1.15;text-wrap:balance}
+h1{font-size:44px;font-weight:735}
+h2{font-size:27px;margin-bottom:12px}
+h3{font-size:19px;margin-bottom:8px}
+p{max-width:79ch}
+header+section{display:grid;grid-template-columns:1fr 234px;gap:28px;margin:26px 0 22px;align-items:center}
+#intro p{font-size:18px;margin-top:12px;max-width:64ch}
+#intro svg{width:100%}
+strong,dt{font-weight:650}
+small,figcaption,.note,footer{font-size:14px;color:var(--sub);line-height:1.48}
+figcaption,.note{margin-top:10px}
+code{font:0.92em/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+section,article{scroll-margin-top:12px}
+.picker{gap:0;border-bottom:1px solid var(--line)}
+button,select{font:inherit;color:inherit}
+.picker button{cursor:pointer;padding:12px 21px;flex:auto;background:white;border:0;border-bottom:3px solid transparent;font-weight:630;color:var(--sub)}
+.picker button[aria-pressed=true]{border-color:var(--green);color:var(--green);background:var(--mint)}
+.picker button:hover{background:var(--soft)}
+.key{font-size:14px;gap:20px;margin:15px 0;color:var(--sub)}
+.key span{gap:7px}
+.key b{font-weight:650;color:var(--ink)}
+.key b:first-child{margin-right:auto}
+.key i{display:inline-block;width:17px;height:14px;border:1.5px solid var(--sub);border-radius:3px;background:var(--soft)}
+.key .on{background:var(--green);border-color:var(--green)}
+.key .via{background:white;border:2px dashed var(--green)}
+.method{display:grid;grid-template-columns:1.1fr 1fr;gap:34px;padding:16px 0 22px;align-items:center;border-top:1px solid var(--line)}
+.enhanced .method{padding-top:0;border:0}
+@media screen{
+ .enhanced #panels{display:flex;flex-direction:column}
+ .enhanced #legend{order:1}
+}
+.enhanced .method:not(.active){display:none}
+.diagram{padding:10px 14px 14px;background:#f7f9f8;border-radius:7px}
+.diagram svg{display:block;width:100%;max-height:394px}
+.diagram figcaption{padding:0 4px;min-height:42px}
+.method h2{font-size:25px}
+.method article{min-width:0}
+.method .story{font-size:17px}
+.method dl{margin-top:16px}
+.method dt{margin-top:12px}
+.method dd{color:#304745}
+.method .ref{display:inline-block;font-size:14px;margin-top:14px}
+.tag{font-size:15px;color:var(--green);font-weight:630;margin:0 0 7px}
+#legend{display:grid;grid-template-columns:1fr 1fr;gap:10px 32px;padding:18px 0;border-top:1px solid var(--line);font-size:15px}
+#legend div{display:grid;grid-template-columns:66px 1fr;gap:12px}
+#legend dt{color:var(--green)}
+.sheet{border-top:1px solid var(--ink);padding-top:26px;margin-top:14px}
+#toy{display:grid;grid-template-columns:0.97fr 1.03fr;gap:30px;align-items:center;margin-top:20px}
+#toy ol{margin:0;padding-left:24px}
+#toy li{padding-left:6px;margin-bottom:12px}
+li::marker{color:var(--green);font-weight:700}
+.math{background:var(--soft);padding:18px 22px;border-radius:6px}
+.scales{justify-content:space-between;margin-bottom:10px;font-size:15px;font-weight:620;gap:10px}
+select{background:white;border-radius:4px;border:1px solid #81938f;padding:6px 8px}
+.math dl>div{display:flex;justify-content:space-between;gap:12px;padding:7px 0}
+.math dd{font:17px ui-monospace,Menlo,monospace}
+.math .sum{border-top:1px solid var(--ink);padding-top:10px;color:var(--green);font-weight:700}
+.math .sum dd{font-weight:700}
+#explain{font-size:14px;min-height:42px;margin-top:7px}
+details{margin-top:12px}
+summary{font-weight:620;cursor:pointer;padding:6px 0}
+details p{font-size:15px}
+#compare{margin-top:26px;padding:25px 0;border-top:1px solid var(--line)}
+table{width:100%;border-collapse:collapse;font-size:15px;margin:15px 0}
+th,td{text-align:left;padding:9px 11px;vertical-align:middle}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead{font-size:14px;color:var(--sub);border-bottom:1px solid var(--line)}
+th{font-weight:630}
+tbody tr:nth-child(even){background:var(--soft)}
+.num{text-align:right}
+.bar{width:19%}
+.bar i{display:block;height:7px;background:var(--green)}
+#project{border-left:3px solid var(--green);padding:2px 0 2px 18px;margin-bottom:22px}
+#project p{max-width:none}
+footer{border-top:1px solid var(--line);padding-top:14px}
+footer p{max-width:none}
+[hidden]{display:none!important}
+@media screen and (max-width:850px){
+ main{padding:0 22px 30px}
+ header+section{grid-template-columns:1fr 190px;gap:14px}
+ h1{font-size:36px}
+ .method{grid-template-columns:1fr;gap:20px}
+ .diagram{width:100%;max-width:530px;justify-self:center}
+ .diagram figcaption{min-height:0}
+ .key{gap:10px 17px}
+ .key b:first-child{flex-basis:100%}
+ #toy{grid-template-columns:1fr}
+ #legend{grid-template-columns:1fr}
+}
+@media screen and (max-width:620px){
+ main{padding:0 16px 26px}
+ header{gap:9px;padding:14px 0}
+ nav{gap:14px}
+ header+section{grid-template-columns:1fr;margin:20px 0 14px;gap:9px}
+ #intro svg{max-width:205px;justify-self:center}
+ #intro p,.method .story{font-size:16px}
+ h1{font-size:33px}
+ h2,.method h2{font-size:23px}
+ .picker{display:grid;grid-template-columns:repeat(6,1fr);gap:3px}
+ .picker button{grid-column:span 2;font-size:15px;padding:10px 3px}
+ .picker button:nth-last-child(-n+2){grid-column:span 3}
+ .key{font-size:13px;gap:8px 12px}
+ .key span{gap:4px}
+ .key i{width:14px;height:12px}
+ .diagram{padding:6px 2px 11px}
+ .diagram figcaption{padding:0 8px}
+ #legend div{grid-template-columns:56px 1fr;gap:8px}
+ .math{padding:13px}
+ .math dd{font-size:15px}
+ .math dt{font-size:14px}
+ #toy{gap:8px}
+ .bar{display:none}
+ th,td{padding:9px 4px;font-size:13px}
+ th[scope=row]{white-space:nowrap}
+}
+@page{size:A4;margin:14mm 15mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{padding:0}
+ body{font-size:10.5pt;line-height:1.38}
+ nav,.picker,.scales{display:none}
+ header{padding:0 0 10px}
+ header+section{grid-template-columns:1fr 165px;gap:16px;margin:18px 0}
+ h1{font-size:27pt}
+ #intro p,.method .story{font-size:11pt}
+ h2,.method h2{font-size:16pt}
+ h3{font-size:13pt}
+ .key{font-size:9pt;gap:12px}
+ .method,.enhanced .method,.enhanced .method:not(.active){display:grid;grid-template-columns:1fr 1fr;gap:18px;break-inside:avoid;padding:13px 0;border-top:1px solid var(--line)}
+ .method:nth-of-type(2),.method:nth-of-type(4),.sheet{break-before:page}
+ .diagram{padding:8px}
+ .diagram figcaption{min-height:0}
+ small,figcaption,.note,.method .ref,.tag,footer,thead{font-size:9pt}
+ .method dl,.method dt,.method .ref{margin-top:8px}
+ #legend{font-size:10pt;gap:10px 14px}
+ #legend div{grid-template-columns:48px 1fr;gap:6px}
+ .sheet{margin-top:0;padding-top:12px}
+ #toy{gap:16px;margin-top:10px}
+ .math{padding:10px}
+ .math dd{font-size:11pt}
+ table,details p{font-size:10pt}
+ th,td{padding:6px 8px}
+ details::details-content{display:block;content-visibility:visible}
+ summary{list-style:none}
+ #compare{padding:15px 0;margin-top:16px}
+}
+</style>
+</head>
+<body>
+<main>
+<header>
+<div class="brand"><svg width="28" height="26" viewBox="0 0 28 26" role="img" aria-label="Two paths merge"><path d="M1 5H12Q17 5 17 10V13H27" stroke="#172729" stroke-width="3" fill="none"/><path d="M1 21H12Q17 21 17 16V13H27" stroke="#00695c" stroke-width="3" fill="none"/></svg>LoRA for beginners</div>
+<nav aria-label="Guide"><a href="#methods">Five diagrams</a><a href="#example">Try the math</a><a href="#compare">Compare</a></nav>
+</header>
+<section id="intro">
+<div>
+<h1>Five ways to fine-tune a model</h1>
+<p>Imagine Qwen is Pip, a robot sorting letters. LoRA gives Pip a clip-on helper that nudges its arm toward the right box. Which parts should learn when Pip makes a mistake?</p>
+</div>
+<svg viewBox="0 0 370 218" role="img" aria-labelledby="pipTitle pipDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="pipTitle">Pip sorts a letter with a little help</title>
+<desc id="pipDesc">A small green helper clips onto Pip’s arm. The robot holds a letter above the Money back box beside the Lost card box.</desc>
+<g stroke="#172729" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+<path d="M11 193H360" stroke="#c3cfcc"/>
+<path d="M65 152v31m37-31v31" stroke-width="14"/>
+<path d="M45 192q-1-14 14-14h15v14zm49 0v-14h14q13 0 14 14z" fill="#e6f4ef"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke-width="15"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke="#e6f4ef" stroke-width="9"/>
+<path d="M16 165a12 12 0 1 1 21-3l-8-5-6 2z"/>
+<rect x="44" y="94" width="81" height="68" rx="15" fill="#e6f4ef"/>
+<path d="M63 127h41M63 136h27M84 40V22"/>
+<circle cx="84" cy="17" r="7" fill="#00695c"/>
+<rect x="25" y="51" width="119" height="30" rx="10" fill="#e6f4ef"/>
+<rect x="34" y="34" width="101" height="68" rx="21"/>
+<g fill="#172729" stroke="none"><ellipse cx="72" cy="64" rx="5" ry="8"/><ellipse cx="111" cy="64" rx="5" ry="8"/></g>
+<path d="M84 79q9 10 18 0" fill="none"/>
+<g transform="rotate(-29 155 99)">
+<rect x="137" y="80" width="36" height="38" rx="8" fill="#00695c"/>
+<path d="M147 92v4m15-4v4m-13 7q6 6 11 0" stroke="white" fill="none"/></g>
+<g transform="rotate(12 214 78)"><rect x="188" y="59" width="55" height="38" rx="4"/><path d="M190 62l25 18 26-18" fill="#e6f4ef"/></g>
+<path d="M250 82q15 27-23 38m6-13-6 13 14 3" stroke="#00695c" fill="none"/>
+<rect x="148" y="134" width="111" height="58" rx="6" fill="#e6f4ef" stroke="#00695c"/>
+<rect x="270" y="134" width="91" height="58" rx="6" fill="#f2f5f4"/>
+<path d="M177 148h53m64 0h43" stroke-width="6"/>
+</g>
+<g font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+<text x="204" y="177" fill="#00695c">Money back</text><text x="316" y="177" fill="#172729">Lost card</text>
+</g></svg>
+</section>
+<div id="methods">
+<div class="picker" role="group" aria-label="Choose a fine-tuning method" hidden></div>
+<div class="key"><b>Start at the bottom. Follow the arrows up.</b><span><i></i>Fixed</span><span><i class="on"></i>Trained directly</span><span><i class="via"></i>Changed indirectly</span></div>
+<div id="panels">
+<div id="view-lora" class="method" data-name="LoRA">
+<figure class="diagram"><svg viewBox="0 0 450 363" role="img" aria-label="LoRA from bottom to top. Both paths read the same input. In our model, we double the correction from B, then add it to the result from W." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="tip-lora" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#475e5b"/></marker>
+<marker id="update-lora" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#172729" text-anchor="middle"><text x="225" y="21" font-size="17" font-weight="650" fill="#172729">h   Output (896 values)</text><path d="M225 43V27" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><circle cx="225" cy="60" r="16" fill="white" stroke="#172729" stroke-width="2"/><text x="225" y="68" font-size="25" font-weight="650" fill="#172729">+</text><path d="M225 323V301H99V237" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><path d="M225 301H341V277" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><circle cx="225" cy="301" r="3.5" fill="#475e5b"/><text x="225" y="345" font-size="17" font-weight="650" fill="#172729">x   Input (896 values)</text><rect x="14" y="133" width="170" height="101" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="99" y="160" font-size="19" font-weight="680" fill="#172729">W   Original</text><text x="99" y="188" font-size="18" font-weight="500" fill="#172729">896 × 896</text><text x="99" y="215" font-size="16" font-weight="630" fill="#475e5b">Fixed</text><path d="M99 133V60H206" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><rect x="241" y="218" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="240" font-size="17" font-weight="660" fill="white">A   Read clues</text><text x="341" y="262" font-size="16" font-weight="520" fill="white">Train   896 × 8</text><rect x="241" y="106" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="128" font-size="17" font-weight="660" fill="white">B   Build nudge</text><text x="341" y="150" font-size="16" font-weight="520" fill="white">Train   8 × 896</text><path d="M341 218V165" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><text x="389" y="196" font-size="16" font-weight="630" fill="#00695c">8 clues</text><path d="M341 106V60H244" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-lora)"/><text x="389" y="90" font-size="17" font-weight="650" fill="#00695c">× 2</text></g></svg><figcaption>Both paths read the same input. In our model, we double the correction from B, then add it to the result from W.</figcaption></figure>
+<article><div class="tag">LoRA / Our banking model</div>
+<h2>Train both parts of the helper</h2>
+<p class="story">Pip reads “Can I have a refund?” and reaches for the lost card box. The helper learns which clues to notice and how to steer Pip toward the money back box.</p>
+<dl><dt>What changes during training?</dt><dd>LoRA means Low-Rank Adaptation. Keep Pip’s original weights W fixed. Train A to read clues and B to turn those clues into a nudge.</dd>
+<dt>Why does it matter?</dt><dd>We can save this helper separately and load it with the same original model. This is how our banking app works.</dd></dl>
+<a class="ref" href="https://arxiv.org/abs/2106.09685">LoRA paper by Hu et al.</a>
+</article>
+</div>
+<dl id="legend">
+<div><dt>x → h</dt><dd>Input and output of one calculation inside Qwen. More calculations follow before it picks a ticket label.</dd></div>
+<div><dt>W</dt><dd>Pip’s original grid of numbers, called a matrix. Each number is a weight, like the setting of one tiny knob.</dd></div>
+<div><dt>A → B</dt><dd>A compresses the input into a few clues. B uses those clues to build a correction the same size as the original result.</dd></div>
+<div><dt>d and r</dt><dd>Width d is 896. Rank r is 8, the number of clues A passes to B. Each clue is a number that depends on the input.</dd></div>
+</dl>
+<div id="view-fa" class="method" data-name="LoRA-FA">
+<figure class="diagram"><svg viewBox="0 0 450 363" role="img" aria-label="LoRA-FA from bottom to top. Only B is green. A still reads every message, even though its settings stay fixed." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="tip-fa" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#475e5b"/></marker>
+<marker id="update-fa" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#172729" text-anchor="middle"><text x="225" y="21" font-size="17" font-weight="650" fill="#172729">h   Output (896 values)</text><path d="M225 43V27" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/><circle cx="225" cy="60" r="16" fill="white" stroke="#172729" stroke-width="2"/><text x="225" y="68" font-size="25" font-weight="650" fill="#172729">+</text><path d="M225 323V301H99V237" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/><path d="M225 301H341V277" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/><circle cx="225" cy="301" r="3.5" fill="#475e5b"/><text x="225" y="345" font-size="17" font-weight="650" fill="#172729">x   Input (896 values)</text><rect x="14" y="133" width="170" height="101" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="99" y="160" font-size="19" font-weight="680" fill="#172729">W   Original</text><text x="99" y="188" font-size="18" font-weight="500" fill="#172729">896 × 896</text><text x="99" y="215" font-size="16" font-weight="630" fill="#475e5b">Fixed</text><path d="M99 133V60H206" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/><rect x="241" y="218" width="200" height="56" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="341" y="240" font-size="17" font-weight="660" fill="#172729">A   Read clues</text><text x="341" y="262" font-size="16" font-weight="520" fill="#172729">Fixed   896 × 8</text><rect x="241" y="106" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="128" font-size="17" font-weight="660" fill="white">B   Build nudge</text><text x="341" y="150" font-size="16" font-weight="520" fill="white">Train   8 × 896</text><path d="M341 218V165" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/><text x="389" y="196" font-size="16" font-weight="630" fill="#00695c">8 clues</text><path d="M341 106V60H244" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-fa)"/></g></svg><figcaption>Only B is green. A still reads every message, even though its settings stay fixed.</figcaption></figure>
+<article><div class="tag">LoRA-FA / Research variant</div>
+<h2>Keep the clue reader fixed</h2>
+<p class="story">Imagine the helper comes with a sealed clue reader. You can still teach its arm what to do with the clues it gets.</p>
+<dl><dt>What changes during training?</dt><dd>Freeze W and A. Train B to turn the compressed clues into the right correction. FA means “frozen A.”</dd>
+<dt>Why does it matter?</dt><dd>The trainer can keep the smaller set of clues for learning B. It no longer needs the full input just to calculate an update for A. This can save memory during training.</dd></dl>
+<a class="ref" href="https://arxiv.org/abs/2308.03303">LoRA-FA paper by Zhang et al.</a>
+</article>
+</div>
+<div id="view-vera" class="method" data-name="VeRA">
+<figure class="diagram"><svg viewBox="0 0 450 363" role="img" aria-label="VeRA from bottom to top. The two thin green strips are the only learned parts. At rank 8 they control 8 middle values and 896 output values." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="tip-vera" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#475e5b"/></marker>
+<marker id="update-vera" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#172729" text-anchor="middle"><text x="225" y="21" font-size="17" font-weight="650" fill="#172729">h   Output (896 values)</text><path d="M225 43V27" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><circle cx="225" cy="60" r="16" fill="white" stroke="#172729" stroke-width="2"/><text x="225" y="68" font-size="25" font-weight="650" fill="#172729">+</text><path d="M225 323V301H99V237" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><path d="M225 301H341V277" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><circle cx="225" cy="301" r="3.5" fill="#475e5b"/><text x="225" y="345" font-size="17" font-weight="650" fill="#172729">x   Input (896 values)</text><rect x="14" y="133" width="170" height="101" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="99" y="160" font-size="19" font-weight="680" fill="#172729">W   Original</text><text x="99" y="188" font-size="18" font-weight="500" fill="#172729">896 × 896</text><text x="99" y="215" font-size="16" font-weight="630" fill="#475e5b">Fixed</text><path d="M99 133V60H206" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><rect x="241" y="218" width="200" height="56" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="341" y="240" font-size="17" font-weight="660" fill="#172729">A   Read clues</text><text x="341" y="262" font-size="16" font-weight="520" fill="#172729">Shared, fixed</text><rect x="241" y="106" width="200" height="56" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="341" y="128" font-size="17" font-weight="660" fill="#172729">B   Build nudge</text><text x="341" y="150" font-size="16" font-weight="520" fill="#172729">Shared, fixed</text><rect x="250" y="176" width="182" height="28" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="196" font-size="16" font-weight="630" fill="white">Scale 8 clues</text><rect x="250" y="65" width="182" height="28" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="85" font-size="16" font-weight="630" fill="white">Scale 896 outputs</text><path d="M341 218V205" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><path d="M341 176V163" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><path d="M341 106V94" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/><path d="M341 65V60H244" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-vera)"/></g></svg><figcaption>The two thin green strips are the only learned parts. At rank 8 they control 8 middle values and 896 output values.</figcaption></figure>
+<article><div class="tag">VeRA / Research variant</div>
+<h2>Turn the volume knobs</h2>
+<p class="story">Pip has several sorting stations. They all use the same factory-made helper parts. Each station gets its own volume knobs to make some signals louder and others quieter.</p>
+<dl><dt>What changes during training?</dt><dd>Keep W fixed. Share a pair of fixed random matrices A and B across compatible layers. Train two lists of multipliers, called vectors, at each layer.</dd>
+<dt>Why does it matter?</dt><dd>One list adjusts the clues after A. The other adjusts the correction after B. Saving these lists can take much less space than saving a new pair of matrices for every layer.</dd></dl>
+<a class="ref" href="https://arxiv.org/abs/2310.11454">VeRA paper by Kopiczko et al.</a>
+</article>
+</div>
+<div id="view-delta" class="method" data-name="Delta-LoRA">
+<figure class="diagram"><svg viewBox="0 0 450 363" role="img" aria-label="Delta-LoRA from bottom to top. The dashed arrow runs during training. Delta means the difference between the new and previous A × B products." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="tip-delta" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#475e5b"/></marker>
+<marker id="update-delta" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#172729" text-anchor="middle"><text x="225" y="21" font-size="17" font-weight="650" fill="#172729">h   Output (896 values)</text><path d="M225 43V27" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><circle cx="225" cy="60" r="16" fill="white" stroke="#172729" stroke-width="2"/><text x="225" y="68" font-size="25" font-weight="650" fill="#172729">+</text><path d="M225 323V301H99V237" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><path d="M225 301H341V277" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><circle cx="225" cy="301" r="3.5" fill="#475e5b"/><text x="225" y="345" font-size="17" font-weight="650" fill="#172729">x   Input (896 values)</text><rect x="14" y="133" width="170" height="101" rx="5" stroke="#00695c" fill="white" stroke-width="2" stroke-dasharray="6 4"/><text x="99" y="160" font-size="19" font-weight="680" fill="#172729">W   Original</text><text x="99" y="188" font-size="18" font-weight="500" fill="#172729">896 × 896</text><text x="99" y="215" font-size="16" font-weight="630" fill="#00695c">Indirect update</text><path d="M99 133V60H206" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><rect x="241" y="218" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="240" font-size="17" font-weight="660" fill="white">A   Read clues</text><text x="341" y="262" font-size="16" font-weight="520" fill="white">Train   896 × 8</text><rect x="241" y="106" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="128" font-size="17" font-weight="660" fill="white">B   Build nudge</text><text x="341" y="150" font-size="16" font-weight="520" fill="white">Train   8 × 896</text><path d="M341 218V165" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><text x="389" y="196" font-size="16" font-weight="630" fill="#00695c">8 clues</text><path d="M341 106V60H244" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-delta)"/><path d="M341 190H188" stroke="#00695c" stroke-width="2" fill="none" marker-end="url(#update-delta)" stroke-dasharray="5 4"/><text x="250" y="180" font-size="15" font-weight="650" fill="#00695c">Change in AB</text><text x="250" y="210" font-size="14" font-weight="550" fill="#00695c">Training only</text></g></svg><figcaption>The dashed arrow runs during training. Delta means the difference between the new and previous A × B products.</figcaption></figure>
+<article><div class="tag">Delta-LoRA / Research variant</div>
+<h2>Let practice change Pip too</h2>
+<p class="story">Suppose yesterday’s helper nudged Pip two steps right. Today it nudges three. Pip can use that one-step difference to adjust the arm’s usual movement.</p>
+<dl><dt>What changes during training?</dt><dd>Train A and B. After a warm-up, take the change in their combined effect between steps. Add a scaled copy of that change to W.</dd>
+<dt>Why does it matter?</dt><dd>Pip’s own settings change too. The trainer can adjust W using the helper’s progress, without working out a separate adjustment from the error for every weight in W.</dd></dl>
+<a class="ref" href="https://arxiv.org/abs/2309.02411">Delta-LoRA paper by Zi et al.</a>
+</article>
+</div>
+<div id="view-plus" class="method" data-name="LoRA+">
+<figure class="diagram"><svg viewBox="0 0 450 363" role="img" aria-label="LoRA+ from bottom to top. The learning rates affect practice. At prediction time the same two paths meet at the same addition sign as standard LoRA." xmlns="http://www.w3.org/2000/svg">
+<defs><marker id="tip-plus" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#475e5b"/></marker>
+<marker id="update-plus" markerWidth="6" markerHeight="6" refX="5" refY="3" orient="auto"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker></defs>
+<g font-family="system-ui,sans-serif" font-size="17" fill="#172729" text-anchor="middle"><text x="225" y="21" font-size="17" font-weight="650" fill="#172729">h   Output (896 values)</text><path d="M225 43V27" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/><circle cx="225" cy="60" r="16" fill="white" stroke="#172729" stroke-width="2"/><text x="225" y="68" font-size="25" font-weight="650" fill="#172729">+</text><path d="M225 323V301H99V237" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/><path d="M225 301H341V277" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/><circle cx="225" cy="301" r="3.5" fill="#475e5b"/><text x="225" y="345" font-size="17" font-weight="650" fill="#172729">x   Input (896 values)</text><rect x="14" y="133" width="170" height="101" rx="5" stroke="#475e5b" fill="#f2f5f4" stroke-width="1.4"/><text x="99" y="160" font-size="19" font-weight="680" fill="#172729">W   Original</text><text x="99" y="188" font-size="18" font-weight="500" fill="#172729">896 × 896</text><text x="99" y="215" font-size="16" font-weight="630" fill="#475e5b">Fixed</text><path d="M99 133V60H206" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/><rect x="241" y="218" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="240" font-size="17" font-weight="660" fill="white">A   Read clues</text><text x="341" y="262" font-size="16" font-weight="520" fill="white">Lower rate</text><rect x="241" y="106" width="200" height="56" rx="5" stroke="#00695c" fill="#00695c" stroke-width="1.4"/><text x="341" y="128" font-size="17" font-weight="660" fill="white">B   Build nudge</text><text x="341" y="150" font-size="16" font-weight="520" fill="white">Higher rate</text><path d="M341 218V165" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/><text x="389" y="196" font-size="16" font-weight="630" fill="#00695c">8 clues</text><path d="M341 106V60H244" stroke="#475e5b" stroke-width="2" fill="none" marker-end="url(#tip-plus)"/></g></svg><figcaption>The learning rates affect practice. At prediction time the same two paths meet at the same addition sign as standard LoRA.</figcaption></figure>
+<article><div class="tag">LoRA+ / Research variant</div>
+<h2>Give the two parts different learning rates</h2>
+<p class="story">The clue reader and the arm both practice. Imagine giving one a fine adjustment dial and the other a coarser dial. The same turn can have a different effect.</p>
+<dl><dt>What changes during training?</dt><dd>Freeze W and train A and B, just like LoRA. Give B a higher learning rate than A. A learning rate sets the scale of each training update.</dd>
+<dt>Why does it matter?</dt><dd>The two parts may learn best at different rates. The best ratio depends on the task. The plus sign in the name adds no extra matrix.</dd></dl>
+<a class="ref" href="https://arxiv.org/abs/2402.12354">LoRA+ paper by Hayou et al.</a>
+</article>
+</div>
+</div>
+</div>
+<section id="example" class="sheet">
+<h2>What does the plus sign do?</h2>
+<p>Picture Pip steering an arm with two controls. One moves it sideways and one moves it up. If the helper says “a little farther right and a little lower,” we add that nudge to the original movement.</p>
+<div id="toy">
+<ol>
+<li><strong>Pip’s plan.</strong> Move 10 units right and 6 up. Write that as <code>[10, 6]</code>.</li>
+<li><strong>The helper’s idea.</strong> A produces one clue. B turns it into a nudge of <code>[1, -2]</code>. A negative number moves the arm down.</li>
+<li><strong>Combine them.</strong> Multiply the nudge by the scale, then add the two columns separately.</li>
+</ol>
+<div class="math">
+<label class="scales" hidden for="strength">Helper strength
+<select id="strength"><option value="0">Off</option><option value="1">1×</option><option value="2" selected>2× (our scale)</option></select>
+</label>
+<div aria-live="polite" aria-atomic="true">
+<dl>
+<div><dt>Original movement</dt><dd>[10, 6]</dd></div>
+<div><dt id="scaledLabel">Nudge × 2</dt><dd id="adjustment">[2, -4]</dd></div>
+<div class="sum"><dt>Combined movement</dt><dd id="combined">[12, 2]</dd></div>
+</dl>
+<p id="explain">Pip moves 12 right and 2 up. The helper added 2 to the first number and subtracted 4 from the second.</p>
+</div>
+</div>
+</div>
+<p class="note">These are made-up numbers. Our banking model scales a correction by 2 across 896 values in a query, the calculation that helps decide which words to pay attention to.</p>
+<details>
+<summary>How does that match the formula in the picture?</summary>
+<p>Read <code>h = xW + 2 × (xA)B</code> from the inside out. Apply A to x, then B, double the result and add it to the original calculation xW. This is our LoRA prediction rule with the original bias omitted. The picture uses <code>ℝ</code> for real numbers. <code>W ∈ ℝ<sup>d×d</sup></code> means a square grid with d rows and d columns.</p>
+</details>
+<section id="compare">
+<h2>How many knobs does the trainer adjust?</h2>
+<p>Hold the example fixed at <strong>one 896 × 896 query and rank 8</strong>. Count only the numbers the optimizer adjusts directly. An optimizer is the part of the training software that turns the knobs.</p>
+<table>
+<thead><tr><th scope="col">Method</th><th scope="col">What learns directly</th><th class="bar" aria-label="Relative count"></th><th scope="col" class="num">Weights</th></tr></thead>
+<tbody>
+<tr><th scope="row">LoRA</th><td>A and B</td><td class="bar"><i style="width:100%"></i></td><td class="num">14,336</td></tr>
+<tr><th scope="row">LoRA-FA</th><td>B only</td><td class="bar"><i style="width:50%"></i></td><td class="num">7,168</td></tr>
+<tr><th scope="row">VeRA</th><td>8 middle and 896 output scales</td><td class="bar"><i style="width:6.306%"></i></td><td class="num">904</td></tr>
+<tr><th scope="row">Delta-LoRA</th><td>A and B, with a separate update to W</td><td class="bar"><i style="width:100%"></i></td><td class="num">14,336</td></tr>
+<tr><th scope="row">LoRA+</th><td>A and B at different rates</td><td class="bar"><i style="width:100%"></i></td><td class="num">14,336</td></tr>
+</tbody>
+</table>
+<p class="note">Each LoRA grid holds 896 × 8 = 7,168 numbers. VeRA’s two lists hold 8 + 896 = 904. These counts describe the same illustrative dimensions across methods. They cannot predict accuracy or total memory use.</p>
+</section>
+<aside id="project">
+<h3>Which one did we use for banking tickets?</h3>
+<p>We trained <strong>standard LoRA</strong> on 822 examples in the final round. Each of eight layers has a query correction with 14,336 weights and a smaller value correction with 8,192. That gives 8 × (14,336 + 8,192) = <strong>180,224 trainable weights</strong>. Only standard LoRA has results in this project.</p>
+</aside>
+<footer>
+<p>Check the <a href="banking-lora/configs/lora-v4.yaml">v4 settings</a>, <a href="banking-lora/adapters/banking-v4/adapter_config.json">saved adapter configuration</a> or <a href="lora-training-report.html">full training report</a> in the project. Each diagram links to the original research paper.</p>
+</footer>
+</section>
+</main>
+<script>
+const picker=document.querySelector('.picker');
+const panels=[...document.querySelectorAll('.method')];
+const buttons=panels.map((panel,index)=>{
+ const button=document.createElement('button');
+ button.type='button';
+ button.textContent=panel.dataset.name;
+ button.setAttribute('aria-controls',panel.id);
+ button.addEventListener('click',()=>activate(index));
+ picker.append(button);
+ return button;
+});
+function activate(index){
+ panels.forEach((panel,i)=>{
+   panel.classList.toggle('active',index===i);
+   buttons[i].setAttribute('aria-pressed',String(index===i));
+ });
+}
+activate(0);
+picker.hidden=false;
+document.getElementById('methods').classList.add('enhanced');
+const strength=document.getElementById('strength');
+function adjust(){
+ const s=Number(strength.value);
+ document.getElementById('scaledLabel').textContent='Nudge × '+s;
+ document.getElementById('adjustment').textContent='['+s+', '+(-2*s)+']';
+ document.getElementById('combined').textContent='['+(10+s)+', '+(6-2*s)+']';
+ document.getElementById('explain').textContent=[
+  'Pip moves 10 right and 6 up. With the helper off, the original movement stays the same.',
+  'Pip moves 11 right and 4 up. The helper added 1 to the first number and subtracted 2 from the second.',
+  'Pip moves 12 right and 2 up. The helper added 2 to the first number and subtracted 4 from the second.'
+ ][s];
+}
+strength.addEventListener('change',adjust);
+adjust();
+document.querySelector('.scales').hidden=false;
+</script>
+</body>
+</html>
