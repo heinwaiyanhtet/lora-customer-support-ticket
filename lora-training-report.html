@@ -1,0 +1,690 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How we trained a banking classifier with LoRA</title>
+<style>
+:root{--ink:#172729;--accent:#00695c;--muted:#506365;--line:#d2dddb;--pale:#e6f4ef;--grey:#f2f5f4}
+*{box-sizing:border-box}
+body{margin:0;color:var(--ink);background:#fff;font:16px/1.55 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1072px;margin:auto;padding:0 36px 54px}
+header,nav,.brand,.rankform,.switch,.tokens{display:flex;align-items:center;flex-wrap:wrap;gap:14px}
+header{justify-content:space-between;padding:23px 0;border-bottom:1px solid var(--ink);font-size:14px}
+.brand{gap:10px;font-weight:700}
+nav{gap:22px}
+a{color:var(--accent);text-underline-offset:3px}
+nav a{text-decoration:none;color:var(--muted)}
+nav a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--accent);outline-offset:4px}
+h1,h2,h3,p,figure,dl{margin:0}
+h1{font-size:46px;line-height:1.12;max-width:795px;margin:40px 0 15px;font-weight:730;text-wrap:balance}
+h2{font-size:27px;line-height:1.23;margin-bottom:12px;text-wrap:balance}
+h3{font-size:18px;line-height:1.3;margin:22px 0 9px}
+p{max-width:82ch}
+.lede{font-size:20px;line-height:1.47;max-width:770px;color:#384d4d}
+section{padding:32px 0;border-bottom:1px solid var(--line);scroll-margin-top:5px}
+small,figcaption,.note,footer{font-size:14px;line-height:1.5;color:var(--muted)}
+figcaption,.note{margin-top:10px}
+code,pre{font: .93em/1.5 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere}
+.example{display:grid;grid-template-columns:1fr 1fr 1fr;margin-top:25px;background:var(--grey);border-left:4px solid var(--accent);padding:20px 0}
+.example div{padding:0 24px}
+.example div+div{border-left:1px solid #c3cfcc}
+.example small{display:block;margin-bottom:4px}
+.example strong{font-weight:630;font-size:18px}
+.example code{font-size:16px}
+.accent,.example div:last-child code{color:var(--accent);font-weight:650}
+.model{display:grid;grid-template-columns:1.44fr 1fr;gap:28px;margin-top:20px;align-items:center}
+.diagram{background:var(--grey);padding:16px 12px;border-radius:6px}
+.diagram svg{display:block;width:100%;height:auto}
+.model dl{display:grid;gap:10px}
+dt{font-weight:650}
+dd{margin:0;color:#374b4d}
+.rankform{margin:14px 0 0;justify-content:space-between;padding:14px 18px;background:var(--pale);border-radius:5px;gap:10px}
+.rankform label{font-weight:620;font-size:14px}
+select{color:var(--ink);padding:5px 7px;background:white;border:1px solid #829b94;border-radius:4px;font:inherit;font-size:15px}
+#count{font-size:18px;color:var(--accent);font-weight:700}
+summary{cursor:pointer;color:var(--accent);font-size:15px;font-weight:600;padding:9px 0}
+details{margin-top:5px}
+details p{font-size:15px}
+pre{white-space:pre-wrap;background:var(--grey);padding:15px;margin:5px 0;font-size:13px}
+.data{display:grid;grid-template-columns:1fr 1.15fr;gap:40px;margin-top:18px}
+.data h3{margin-top:0}
+dl.split>div{padding:9px 0;display:grid;grid-template-columns:60px 1fr;gap:6px}
+.split dt{font-size:24px;color:var(--accent);line-height:1.23}
+.split dd{font-size:15px}
+table{width:100%;border-collapse:collapse;font-size:15px;line-height:1.42}
+th,td{text-align:left;padding:9px 10px;vertical-align:top}
+th:first-child,td:first-child{padding-left:0}
+th:last-child,td:last-child{padding-right:0}
+thead{color:var(--muted);font-size:14px;border-bottom:1px solid #9bafac}
+th{font-weight:620}
+.num{text-align:right}
+tbody tr:nth-child(even){background:#f6f8f7}
+.compact td,.compact th{padding-top:5px;padding-bottom:5px}
+.bar{width:33%;vertical-align:middle}
+.bar i{display:block;height:7px;background:var(--accent)}
+tfoot{border-top:1px solid var(--line);font-weight:650}
+.chat{margin:18px 0 0;background:var(--grey);border-radius:5px;overflow:hidden}
+.chat>div{display:grid;grid-template-columns:110px minmax(0,1fr) 128px;gap:14px;padding:12px 18px;align-items:baseline}
+.chat>div:last-child{background:var(--pale)}
+.chat small{text-align:right}
+.tokens{gap:5px;margin-top:6px}
+.tokens code{background:white;color:var(--accent);border:1px solid #99bbb3;padding:2px 7px;border-radius:4px}
+ol{list-style:none;padding:0;margin:18px 0 0;counter-reset:step}
+li{position:relative;counter-increment:step;padding:0 0 13px 40px}
+li:before{content:counter(step);position:absolute;left:0;top:0;background:var(--pale);color:var(--accent);width:26px;text-align:center;border-radius:4px;font-weight:700}
+li:last-child{padding-bottom:0}
+.cases,.runs,.scores{margin-top:13px}
+.cases td:first-child{width:48%}
+.cases code{font-size:14px}
+.cases tr:last-child td:last-child{font-weight:650;color:#753510}
+.runs th,.runs td,.scores th,.scores td{vertical-align:middle}
+.runs td:first-child,.scores td:first-child{font-weight:620}
+.scores tbody tr:last-child{background:var(--pale);font-weight:650}
+.scores td:not(:first-child),.scores th:not(:first-child){text-align:right}
+.scores th{max-width:155px}
+.scores th:first-child{max-width:none}
+blockquote{margin:20px 0 12px;padding:3px 0 3px 18px;border-left:3px solid var(--accent)}
+blockquote p{font-size:19px;margin-bottom:4px}
+footer{padding-top:20px}
+footer p{max-width:none;margin-bottom:10px}
+footer a{display:inline-block}
+[hidden]{display:none!important}
+@media(max-width:820px){
+ main{padding:0 22px 32px}
+ .model,.data{grid-template-columns:1fr;gap:20px}
+ .diagram{max-width:600px}
+ .example div{padding:0 13px}
+ .example code{font-size:14px}
+ .cases td:first-child{width:38%}
+}
+@media(max-width:680px){
+ main{padding:0 18px 32px}
+ header{padding:16px 0;gap:12px}
+ nav{gap:8px 14px}
+ h1{font-size:35px;margin:26px 0 13px}
+ h2{font-size:24px}
+ .lede{font-size:18px}
+ section{padding:25px 0}
+ .example{display:block;padding:4px 14px;margin-top:20px}
+ .example div{padding:9px 0}
+ .example div+div{border:0;border-top:1px solid var(--line)}
+ .example small{margin:0}
+ .example code{font-size:16px}
+ .diagram{padding:12px 4px}
+ .rankform{padding:12px;align-items:start;flex-direction:column}
+ .chat>div{grid-template-columns:1fr auto;gap:5px;padding:12px}
+ .chat>div>span{grid-row:2;grid-column:1/-1}
+ .chat small{grid-row:1;grid-column:2}
+ .bar{width:22%}
+ th,td{padding:8px 5px}
+ .compact code{font-size:13px}
+ .stack,.stack tbody,.stack tr,.stack td{display:block;width:100%}
+ .stack thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .stack tr{padding:11px 9px;border-top:1px solid var(--line)}
+ .stack td,.stack td:first-child,.stack td:not(:first-child){padding:2px 0;width:100%;text-align:left;display:flex;justify-content:space-between;gap:6px}
+ .stack td:first-child{font-size:16px;margin-bottom:5px}
+ .stack td[data-title]:before{content:attr(data-title);font-weight:450;color:var(--muted);font-family:system-ui,sans-serif;font-size:14px}
+ .stack td code{font-size:13px}
+ .stack.runs td:last-child{display:block}
+ .scores tbody tr:last-child{background:var(--pale)}
+}
+@page{size:A4;margin:14mm 15mm}
+@media print{
+ *{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+ main{max-width:none;padding:0}
+ body{font-size:10.5pt;line-height:1.4}
+ header{padding:0 0 9px}
+ nav,.rankform{display:none}
+ h1{font-size:29pt;margin:19px 0 10px}
+ h2{font-size:17pt;margin-bottom:6px}
+ h3{margin:13px 0 6px;font-size:12pt}
+ .lede{font-size:13pt}
+ .example{margin-top:15px;padding:12px 0}
+ .example div{padding:0 12px}
+ .example code,.example strong{font-size:10pt}
+ section{padding:15px 0}
+ section:first-child{padding-top:0}
+ .sheet+.sheet{break-before:page}
+ .sheet:nth-child(3) section{padding:9px 0;font-size:10pt;line-height:1.33}
+ .sheet:nth-child(3) table{font-size:9pt;margin-top:8px}
+ .sheet:nth-child(3) .runs td,.sheet:nth-child(3) .runs th{white-space:nowrap}
+ .sheet:nth-child(3) .runs td:last-child{white-space:normal}
+ .sheet:nth-child(3) .cases td:first-child{width:44%}
+ .sheet:nth-child(3) details p{font-size:9pt}
+ .sheet:nth-child(3) p{max-width:none}
+ .sheet:nth-child(3) pre{padding:8px;line-height:1.3}
+ .sheet:nth-child(2){font-size:9.8pt;line-height:1.32}
+ .sheet:nth-child(2) .split dd{font-size:9pt}
+ .sheet:nth-child(2) .split>div{grid-template-columns:42px 1fr}
+ .sheet:nth-child(2) .split dt{font-size:18px}
+ .sheet:nth-child(2) section{padding:10px 0}
+ .sheet:nth-child(2) .data{gap:16px;margin-top:9px}
+ .sheet:nth-child(2) .split>div{padding:5px 0}
+ .sheet:nth-child(2) pre{font-size:8.5pt;line-height:1.25;padding:8px}
+ .sheet:nth-child(2) .compact td,.sheet:nth-child(2) .compact th{padding:3px 4px}
+ .sheet:nth-child(2) ol{margin-top:10px}
+ .sheet:nth-child(2) li{padding-left:30px}
+ .sheet:nth-child(2) .chat>div{padding:5px 10px}
+ .sheet:nth-child(2) p{max-width:none}
+ .sheet:nth-child(2) figcaption{margin-top:5px}
+ .model{grid-template-columns:1.25fr 1fr;gap:15px}
+ .data{grid-template-columns:1fr 1.15fr;gap:25px;margin-top:12px}
+ .split dd,details p,table,.cases code{font-size:9.5pt}
+ small,figcaption,.note,footer,thead,pre{font-size:9pt}
+ th,td,.compact th,.compact td{padding:4px 6px}
+ .chat>div{padding:7px 10px}
+ .chat{margin-top:10px}
+
+ details::details-content{display:block;content-visibility:visible}
+ details summary{list-style:none;padding:5px 0;font-size:10pt}
+ li{padding-bottom:7px}
+ figure,table,blockquote,.chat,li,pre{break-inside:avoid}
+ h2,h3{break-after:avoid}
+ footer{padding-top:12px}
+}
+.story{display:grid;grid-template-columns:1fr 42%;align-items:center;gap:12px 30px;padding:24px 0 0;border:0}
+.story p+p{margin-top:10px}
+.story svg{width:100%;max-width:435px;justify-self:center}
+.story details{grid-column:1/-1;padding:3px 16px;background:var(--pale);border-radius:5px}
+.story details p{padding:0 0 12px}
+.story summary{font-size:16px}
+@media(max-width:720px){
+ .story{grid-template-columns:1fr;gap:10px}
+ .story svg{max-width:350px}
+}
+@media print{
+ .story{grid-template-columns:1fr 40%;gap:14px}
+ .story summary{font-size:11pt}
+ #lora{break-before:page}
+}
+#config .guide{margin-top:16px}
+.guide tr>td:first-child{width:34%}
+.guide td{overflow-wrap:anywhere}
+.guide code{font-size:14px}
+.guide a{overflow-wrap:anywhere}
+#config h3{margin-top:24px}
+#config .guide th,#config .guide td{padding:7px 10px}
+#config .guide th:first-child,#config .guide td:first-child{padding-left:0}
+.practice{background:var(--pale);margin:16px 0;padding:14px 18px;font-weight:620;color:var(--accent)}
+.rawfiles{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:0 16px;align-items:start}
+.rawfiles details{border-top:1px solid var(--line);min-width:0}
+.rawfiles summary{font-weight:600;overflow-wrap:anywhere}
+.rawfiles pre{margin:6px 0;font-size:12px}
+.rawfiles a,.records a{font-size:14px}
+@media screen and (max-width:760px){
+ .rawfiles{display:block}
+ .guide,.guide tbody,.guide tr,.guide td{display:block}
+ .guide thead{position:absolute;clip-path:inset(50%);height:1px;width:1px;overflow:hidden}
+ .guide tr>td:first-child{width:auto;font-weight:640}
+ #config .guide tr{padding:9px 10px}
+ #config .guide td{padding:2px 0}
+}
+@media print{
+ #config,#files{padding:0;border:0}
+ #config .guide{margin-top:6px}
+ #config .guide th,#config .guide td{padding:4px}
+ #config .guide code{font-size:9pt}
+ #config h3{margin:12px 0 6px}
+ .practice{margin:8px 0;padding:7px}
+ #files pre{font-size:8.2pt;line-height:1.22;padding:6px}
+ #files summary{font-size:9pt}
+ .rawfiles a{display:none}
+ .rawfiles{display:block;columns:2;column-gap:14px}
+ .rawfiles details{break-inside:avoid;margin-top:0}
+ #files .records{break-before:page;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));column-gap:14px;align-items:start}
+ #files .records h3,#files .records>p{grid-column:1/-1}
+ #files .records a{display:none}
+ #files .records pre{font-size:8.6pt;line-height:1.18}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="sheet">
+<header>
+<div class="brand"><svg width="28" height="26" viewBox="0 0 28 26" role="img" aria-label="Two paths merge into one"><path d="M1 5H12Q17 5 17 10V13H27" stroke="#172729" stroke-width="3" fill="none"/><path d="M1 21H12Q17 21 17 16V13H27" stroke="#00695c" stroke-width="3" fill="none"/></svg>Banking support tickets</div>
+<nav aria-label="Report sections"><a href="#lora">LoRA</a><a href="#data">Data</a><a href="#training">Training</a><a href="#config">Configs</a><a href="#results">Results</a></nav>
+</header>
+<h1>How we trained a banking classifier with LoRA</h1>
+<p class="lede">We taught a tiny helper to sort messages while the big model stayed the same.</p>
+<section class="story" aria-labelledby="pip">
+<div>
+<h2 id="pip">Let’s play post office with Pip</h2>
+<p>Pip is a toy robot who can read. You give Pip a letter that says, "I want my money back." Oops! Pip puts it in the <strong>Lost card</strong> box.</p>
+<p>You clip a little green helper onto Pip’s arm. You show it the <strong>Money back</strong> box. Each time you practice with a letter, you adjust the helper a tiny bit.</p>
+<p>Now the helper can nudge Pip’s arm toward the right box. You can take it off, and Pip is still the same robot.</p>
+</div>
+<svg viewBox="0 0 370 218" role="img" aria-labelledby="pipTitle pipDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="pipTitle">Pip sorts a letter with a little help</title>
+<desc id="pipDesc">A small green helper clips onto Pip’s arm. The robot holds a letter above the Money back box beside the Lost card box.</desc>
+<g stroke="#172729" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+<path d="M11 193H360" stroke="#c3cfcc"/>
+<path d="M65 152v31m37-31v31" stroke-width="14"/>
+<path d="M45 192q-1-14 14-14h15v14zm49 0v-14h14q13 0 14 14z" fill="#e6f4ef"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke-width="15"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke="#e6f4ef" stroke-width="9"/>
+<path d="M16 165a12 12 0 1 1 21-3l-8-5-6 2z"/>
+<rect x="44" y="94" width="81" height="68" rx="15" fill="#e6f4ef"/>
+<path d="M63 127h41M63 136h27M84 40V22"/>
+<circle cx="84" cy="17" r="7" fill="#00695c"/>
+<rect x="25" y="51" width="119" height="30" rx="10" fill="#e6f4ef"/>
+<rect x="34" y="34" width="101" height="68" rx="21"/>
+<g fill="#172729" stroke="none"><ellipse cx="72" cy="64" rx="5" ry="8"/><ellipse cx="111" cy="64" rx="5" ry="8"/></g>
+<path d="M84 79q9 10 18 0" fill="none"/>
+<g transform="rotate(-29 155 99)">
+<rect x="137" y="80" width="36" height="38" rx="8" fill="#00695c"/>
+<path d="M147 92v4m15-4v4m-13 7q6 6 11 0" stroke="white" fill="none"/></g>
+<g transform="rotate(12 214 78)"><rect x="188" y="59" width="55" height="38" rx="4"/><path d="M190 62l25 18 26-18" fill="#e6f4ef"/></g>
+<path d="M250 82q15 27-23 38m6-13-6 13 14 3" stroke="#00695c" fill="none"/>
+<rect x="148" y="134" width="111" height="58" rx="6" fill="#e6f4ef" stroke="#00695c"/>
+<rect x="270" y="134" width="91" height="58" rx="6" fill="#f2f5f4"/>
+<path d="M177 148h53m64 0h43" stroke-width="6"/>
+</g>
+<g font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+<text x="204" y="177" fill="#00695c">Money back</text><text x="316" y="177" fill="#172729">Lost card</text>
+</g></svg>
+<details><summary>Your turn! "I can’t find my card." Which box would you pick?</summary>
+<p><strong>Lost card.</strong> The letter says the card is missing. If it only said "I lost something," we’d ask, "What did you lose?"</p></details>
+</section>
+<figure>
+<div class="example">
+<div><small>Test ticket 49</small><strong>"Can I have a refund?"</strong></div>
+<div><small>Qwen alone</small><code>lost_or_stolen_card</code></div>
+<div><small>Qwen with our first adapter</small><code>request_refund</code></div>
+</div>
+<figcaption>Pip is Qwen, the green helper is the LoRA adapter, and each box is a label. We practiced with 822 messages in the final round.</figcaption>
+</figure>
+<section id="lora">
+<h2>What did LoRA change inside Qwen?</h2>
+<p class="note">Think of the helper’s nudge. In the real model, that nudge changes the numbers Qwen uses to choose its answer.</p>
+<p><a href="https://arxiv.org/abs/2106.09685">Low-Rank Adaptation</a> (LoRA) adds a small correction to a calculation the model already makes. We trained the numbers in that extra path. All 494,032,768 parameters of Qwen2.5-0.5B-Instruct stayed fixed.</p>
+<div class="model">
+<figure class="diagram">
+<svg viewBox="0 0 460 210" role="img" aria-labelledby="pathTitle pathDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="pathTitle">One query projection at rank 8</title>
+<desc id="pathDesc">The same 896 input features reach a fixed query projection and a trainable pair of matrices. The adapter projects down to eight values and back to 896. The model adds twice the correction to the original output.</desc>
+<defs>
+<marker id="tip" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#586c6a"/></marker>
+<marker id="green" orient="auto" markerWidth="6" markerHeight="6" refX="5" refY="3"><path d="M0 0L6 3L0 6Z" fill="#00695c"/></marker>
+</defs>
+<g fill="none" stroke="#586c6a" stroke-width="2">
+<path d="M10 98H70V45H133" marker-end="url(#tip)"/><path d="M317 45H395V78" marker-end="url(#tip)"/><path d="M413 98H454" marker-end="url(#tip)"/>
+<g stroke="#00695c" marker-end="url(#green)"><path d="M70 98V156H114"/><path d="M199 156H252"/><path d="M337 156H395V118"/></g>
+</g>
+<circle cx="70" cy="98" r="4" fill="#172729"/>
+<circle cx="395" cy="98" r="17" fill="white" stroke="#172729" stroke-width="1.7"/>
+<rect x="136" y="17" width="181" height="57" rx="5" fill="white" stroke="#81938f"/>
+<g fill="#00695c"><rect x="117" y="127" width="82" height="58" rx="5"/><rect x="255" y="127" width="82" height="58" rx="5"/></g>
+<g font-size="17" font-family="system-ui,sans-serif" fill="#172729" text-anchor="middle">
+<text x="36" y="86">Input</text><text x="36" y="120">896</text><text x="226" y="40" font-weight="650">Frozen query</text><text x="226" y="62">896 × 896</text><text x="395" y="106" font-size="25">+</text>
+<text x="226" y="110" fill="#00695c" font-weight="650">Trainable correction</text>
+<g fill="white" font-weight="600"><text x="158" y="150">A</text><text x="158" y="173">896 × 8</text><text x="296" y="150">B</text><text x="296" y="173">8 × 896</text></g>
+<text x="226" y="181" fill="#00695c">8</text><text x="366" y="147" fill="#00695c">× 2</text><text x="395" y="195">Output 896</text>
+</g></svg>
+<figcaption>At prediction time, the model adds a scaled correction to the original result. For input x, the correction is 2 × (xA)B.</figcaption>
+</figure>
+<dl>
+<div><dt>Why two small matrices?</dt><dd>Matrix A combines 896 input features into 8 numbers. Matrix B turns those 8 numbers into a correction with the original output size. That middle width is the rank.</dd></div>
+<div><dt>Where did we put them?</dt><dd>In the last 8 of 24 layers, we adapted the query, which helps choose what to attend to, and the value, which carries information forward.</dd></div>
+<div><dt>How small was the update?</dt><dd>One query needs 14,336 trainable numbers at rank 8. A full 896 × 896 weight matrix has 802,816.</dd></div>
+</dl>
+</div>
+<div class="rankform" id="calculator" hidden>
+<div class="switch"><label for="rank">Try another rank</label><select id="rank"><option>2</option><option>4</option><option value="8" selected>8 (trained)</option><option>16</option><option>32</option><option>64</option></select></div>
+<output for="rank" id="count" aria-live="polite">180,224 trainable parameters</output>
+<small id="ratio">0.0365% of Qwen’s count</small>
+</div>
+<p class="note" id="ranknote">We trained at rank 8, with 180,224 parameters. The calculator estimates size at other ranks.</p>
+<details><summary>Where does 180,224 come from?</summary>
+<table class="compact">
+<thead><tr><th>Per layer</th><th>Matrix A</th><th>Matrix B</th><th class="num">Parameters</th></tr></thead>
+<tbody><tr><td>Query</td><td>896 × 8</td><td>8 × 896</td><td class="num">14,336</td></tr><tr><td>Value</td><td>896 × 8</td><td>8 × 128</td><td class="num">8,192</td></tr></tbody>
+</table>
+<p class="note">8 layers × (14,336 + 8,192) = 180,224. The v4 file contains 32 matrices across layers 16 through 23 and takes 724,268 bytes. It needs the parent model to classify a message.</p>
+</details>
+</section>
+</div>
+<div class="sheet">
+<section id="data">
+<h2>How did we turn banking tickets into training data?</h2>
+<p>We chose five of the 77 intents in <a href="https://huggingface.co/datasets/PolyAI/banking77">PolyAI’s BANKING77</a>. An intent describes what the customer wants. Later we added two answers for messages that fall outside those five tasks or need more detail.</p>
+<div class="data">
+<div>
+<h3>Where the first examples went</h3>
+<dl class="split">
+<div><dt>663</dt><dd>Matching rows from the original training file. We reserved 15% for validation using random seed 42.</dd></div>
+<div><dt>563</dt><dd><strong>Training.</strong> These examples supplied the answers for the first two rounds.</dd></div>
+<div><dt>100</dt><dd><strong>Validation.</strong> These rows let us check learning without updating weights.</dd></div>
+<div><dt>200</dt><dd><strong>Test.</strong> A separate BANKING77 file supplied 40 tickets per intent.</dd></div>
+</dl>
+</div>
+<figure>
+<h3>What the final round contained</h3>
+<table class="compact">
+<thead><tr><th colspan="2">Expected label</th><th class="num">Train</th><th class="num">Valid</th></tr></thead>
+<tbody>
+<tr><td><code>declined_card_payment</code></td><td class="bar"><i style="width:100%"></i></td><td class="num">146</td><td class="num">12</td></tr>
+<tr><td><code>request_refund</code></td><td class="bar"><i style="width:96.58%"></i></td><td class="num">141</td><td class="num">34</td></tr>
+<tr><td><code>out_of_scope</code></td><td class="bar"><i style="width:92.47%"></i></td><td class="num">135</td><td class="num">32</td></tr>
+<tr><td><code>failed_transfer</code></td><td class="bar"><i style="width:84.25%"></i></td><td class="num">123</td><td class="num">19</td></tr>
+<tr><td><code>change_pin</code></td><td class="bar"><i style="width:78.08%"></i></td><td class="num">114</td><td class="num">12</td></tr>
+<tr><td><code>needs_clarification</code></td><td class="bar"><i style="width:58.90%"></i></td><td class="num">86</td><td class="num">22</td></tr>
+<tr><td><code>lost_or_stolen_card</code></td><td class="bar"><i style="width:52.74%"></i></td><td class="num">77</td><td class="num">11</td></tr>
+</tbody><tfoot><tr><th colspan="2">Total</th><td class="num">822</td><td class="num">142</td></tr></tfoot>
+</table>
+<figcaption>The bars show training counts. We reused 561 original rows, took 95 from other BANKING77 intents and wrote 166 more.</figcaption>
+</figure>
+</div>
+</section>
+<section id="training">
+<h2>What did the model learn from one row?</h2>
+<p>We saved one conversation per line in a JSONL file. The assistant’s reply gives the correct answer during supervised fine-tuning. At prediction time, we leave it out.</p>
+<figure>
+<div class="chat">
+<div><strong>System</strong><span>Route the customer message. Return exactly one label. […]</span><small>Context</small></div>
+<div><strong>User</strong><span>I left my bank card in a cab and can't get it back.</span><small>Context</small></div>
+<div><strong>Assistant</strong><span><code class="accent">lost_or_stolen_card</code><span class="tokens" aria-label="Five label tokens"><code>lost</code><code>_or</code><code>_st</code><code>olen</code><code>_card</code></span></span><small>Training target</small></div>
+</div>
+<figcaption>Line 250 of the v4 training file. The instruction is shortened here. Qwen’s tokenizer splits the answer into five pieces, called tokens, before the end of the reply.</figcaption>
+</figure>
+<details><summary>Read the full seven-label instruction</summary>
+<pre>Route the customer message. Return exactly one label.
+change_pin: The customer wants to change their card PIN.
+declined_card_payment: A card purchase was declined.
+failed_transfer: An attempt to send money by bank transfer failed.
+lost_or_stolen_card: The customer's physical card was lost or stolen.
+request_refund: The customer wants a purchase refunded.
+out_of_scope: The request is clear and falls outside these five tasks.
+needs_clarification: A supported task is plausible but the message lacks enough information to pick a route.
+Choose according to what the customer wants help with. Return only the label.</pre>
+</details>
+<ol>
+<li><strong>Read the prompt.</strong> MLX-LM applies Qwen’s chat format. With <code>mask_prompt: true</code>, the instruction and ticket provide context but do not count toward the loss.</li>
+<li><strong>Predict each next token.</strong> The first answer token should be <code>lost</code>. Given <code>lost</code>, the next should be <code>_or</code>. Training supplies the correct prefix at each position.</li>
+<li><strong>Measure the error.</strong> Cross-entropy loss penalizes low probability on the correct token. For example, a 10% chance of <code>lost</code> incurs a higher loss than a 90% chance.</li>
+<li><strong>Update A and B.</strong> Backpropagation calculates how each weight affects the loss. The Adam optimizer uses those gradients to adjust the adapter once per ticket.</li>
+</ol>
+</section>
+</div>
+<div class="sheet">
+<section>
+<h2>How did we get from five labels to seven?</h2>
+<p>We trained locally on Apple Silicon with MLX-LM. Each round after v1 loaded the previous adapter’s weights. The final 822 examples include all 732 from v3, so the step counts include repeated tickets.</p>
+<table class="stack runs">
+<thead><tr><th>Round</th><th>Train / valid</th><th>Steps</th><th>Learning rate</th><th>What changed</th></tr></thead>
+<tbody>
+<tr><td>v1</td><td data-title="Train / valid">563 / 100</td><td data-title="Steps">300</td><td data-title="Learning rate">0.0001</td><td>Started with a random A and a zero B, so the initial correction was zero. Trained for part of a pass on five intents.</td></tr>
+<tr><td>v2</td><td data-title="Train / valid">563 / 100</td><td data-title="Steps">563</td><td data-title="Learning rate">0.00005</td><td>Made one full pass at half the learning rate.</td></tr>
+<tr><td>v3</td><td data-title="Train / valid">732 / 112</td><td data-title="Steps">732</td><td data-title="Learning rate">0.00005</td><td>Taught the model to flag unsupported and unclear requests.</td></tr>
+<tr><td>v4</td><td data-title="Train / valid">822 / 142</td><td data-title="Steps">822</td><td data-title="Learning rate">0.00005</td><td>Added 30 groups of three examples for training and 10 more groups for validation.</td></tr>
+</tbody>
+</table>
+<p class="note"><a href="#config">Follow the v4 training run</a> from the YAML settings to the saved adapter. <a href="#files">Read the three configuration files</a> side by side.</p>
+</section>
+<section>
+<h2>What exactly went missing in the cab?</h2>
+<p>We wrote similar messages with different answers so the model had to distinguish a missing card from a request about a phone. Each row trained separately. We then ran all three through the local v4 classifier.</p>
+<table class="stack cases">
+<thead><tr><th>Customer message</th><th>Training target</th><th>Local v4 prediction</th></tr></thead>
+<tbody>
+<tr><td>I left my bank card in a cab and can't get it back.</td><td data-title="Target"><code>lost_or_stolen_card</code></td><td data-title="Predicted"><code>lost_or_stolen_card</code></td></tr>
+<tr><td>I left my phone in a cab and want to revoke its app access.</td><td data-title="Target"><code>out_of_scope</code></td><td data-title="Predicted"><code>out_of_scope</code></td></tr>
+<tr><td>Something I use for banking got left in a cab last night.</td><td data-title="Target"><code>needs_clarification</code></td><td data-title="Predicted"><code>out_of_scope</code></td></tr>
+</tbody>
+</table>
+<p class="note">The third message leaves the item unnamed. A bank card is still possible, so the expected action is to ask what was lost. The model missed this even on a training example.</p>
+</section>
+<section>
+<h2>How does the app classify a new ticket?</h2>
+<p>FastAPI loads Qwen and the v4 adapter together. For each <code>POST /classify</code> request, it adds the seven-label instruction and picks the most likely next token until the answer ends or reaches 32 tokens. The API checks that the result is an allowed label.</p>
+<pre aria-label="Request and response for the refund example">{"text": "Can I have a refund?"}
+
+{
+  "label": "request_refund",
+  "model_version": "banking-v4"
+}</pre>
+<p class="note">The local v4 classifier also got ticket 49 right. The API returns a label and version. It cannot issue a refund.</p>
+</section>
+</div>
+<div class="sheet">
+<section id="config">
+<h2>How does the config turn examples into an adapter?</h2>
+<p>Imagine Pip’s teacher left a lesson plan. The YAML file tells the trainer which letters to practice with, how often to check the answers and where to save the little helper. The letters themselves live in separate JSONL files.</p>
+<h3>Follow one lesson in <a href="banking-lora/configs/lora-v4.yaml"><code>configs/lora-v4.yaml</code></a></h3>
+<p class="note">The project used <code>mlx_lm.lora --config configs/lora-v4.yaml</code> from <code>banking-lora/</code>. All paths below start there. Running that command again would write to the app’s current adapter folder.</p>
+<table class="guide">
+<thead><tr><th>Setting in the lesson plan</th><th>What MLX-LM does with it</th></tr></thead>
+<tbody>
+<tr><td><code>model</code> and <code>resume_adapter_file</code></td><td>Load the same Qwen from <code>models/parent/</code>. Start the helper with the weights saved in <code>adapters/banking-v3/adapters.safetensors</code>.</td></tr>
+<tr><td><code>data: ./datasets/banking-v4</code></td><td>Read 822 practice letters from <a href="banking-lora/datasets/banking-v4/train.jsonl">train.jsonl</a>. Keep the 142 in <a href="banking-lora/datasets/banking-v4/valid.jsonl">valid.jsonl</a> for checks. The separate <a href="banking-lora/datasets/processed/test.jsonl">200-ticket test</a> stays outside this training run.</td></tr>
+<tr><td><code>seed: 45</code><br><code>mask_prompt: true</code></td><td>Use a fixed starting point for randomness and shuffle the rows. Read the <code>messages</code> in each row and score the assistant’s reply. The <code>source</code> and <code>contrast_group</code> fields help us track examples. They stay out of the prompt.</td></tr>
+<tr><td><code>learning_rate: 0.00005</code></td><td>Control how far Adam moves the helper’s weights at each update. A smaller rate generally means smaller changes.</td></tr>
+<tr><td><code>num_layers: 8</code><br><code>rank: 8</code> and <code>scale: 2.0</code></td><td>The first 8 counts the layers we adapt. The second 8 sets the width of each correction inside the query and value calculations. The scale doubles that correction.</td></tr>
+<tr><td><code>dropout: 0.05</code><br><code>grad_checkpoint: true</code><br><code>max_seq_length: 384</code></td><td>Randomly leave out 5% of the helper’s input values during practice. Recompute some calculations to save memory. The longest training row used 205 tokens, well below the limit of 384.</td></tr>
+<tr><td><code>steps_per_report: 50</code><br><code>steps_per_eval: 274</code><br><code>val_batches: -1</code></td><td>Report progress every 50 steps. Check every validation row before updates 1, 274, 548 and 822. These checks measure loss without changing weights.</td></tr>
+</tbody></table>
+<div class="practice">822 practice letters ÷ 1 letter per batch (<code>batch_size</code>) = 822 updates (<code>iters</code>). That’s one full pass, called an epoch.</div>
+<h3>What’s inside <a href="banking-lora/adapters/banking-v4/"><code>adapters/banking-v4/</code></a>?</h3>
+<p class="note"><code>adapter_path</code> chooses the folder. With <code>save_every: 411</code>, MLX-LM took two snapshots of the helper. The app needs the two files below marked “App” plus the original Qwen model.</p>
+<table class="guide">
+<thead><tr><th>Local file</th><th>What it contains</th></tr></thead>
+<tbody>
+<tr><td><code>0000411_adapters.safetensors</code></td><td>Halfway snapshot after 411 updates. Its weights differ from the final ones.</td></tr>
+<tr><td><code>0000822_adapters.safetensors</code></td><td>Final snapshot after 822 updates. Its SHA-256 checksum matches the file the app uses.</td></tr>
+<tr><td><code>adapters.safetensors</code></td><td><strong>App.</strong> The 180,224 learned numbers. This 724,268-byte file contains the helper’s matrices. The practice letters stay in the dataset folder.</td></tr>
+<tr><td><a href="banking-lora/adapters/banking-v4/adapter_config.json"><code>adapter_config.json</code></a></td><td><strong>App.</strong> The saved settings tell MLX-LM where to attach the matrices and how to scale them. The app can now use v4 without loading v3 or reading training rows.</td></tr>
+</tbody></table>
+</section>
+</div>
+<div class="sheet">
+<section id="files">
+<h2>Which files did we use for each round?</h2>
+<p>The v1 and v2 runs shared <code>lora.yaml</code>. The <a href="README.md">training instructions</a> show how v2 resumed from v1 for 563 steps at a learning rate of 0.00005. Each later YAML names the previous adapter directly.</p>
+<div class="rawfiles">
+<details><summary>v1 and v2 · lora.yaml</summary><pre data-file="configs/lora.yaml"># Parent model
+model: "./models/parent"
+
+# Dataset
+data: "./datasets/processed"
+
+# Training method
+train: true
+fine_tune_type: lora
+
+# Training configuration
+seed: 42
+num_layers: 8
+batch_size: 1
+iters: 300
+learning_rate: 0.0001
+max_seq_length: 256
+
+# Memory optimization
+grad_checkpoint: true
+mask_prompt: true
+
+# Monitoring
+steps_per_report: 10
+steps_per_eval: 50
+save_every: 100
+
+# Output directory
+adapter_path: "./adapters/banking"
+
+# LoRA configuration
+lora_parameters:
+  keys: ["self_attn.q_proj", "self_attn.v_proj"]
+  rank: 8
+  dropout: 0.05
+  scale: 2.0</pre><a href="banking-lora/configs/lora.yaml">Open original file</a></details>
+<details><summary>v3 · lora-v3.yaml</summary><pre data-file="configs/lora-v3.yaml"># One pass over the seven-label dataset, continuing from the v2 adapter.
+model: ./models/parent
+data: ./datasets/banking-v3
+resume_adapter_file: ./adapters/banking-v2/adapters.safetensors
+adapter_path: ./adapters/banking-v3
+train: true
+fine_tune_type: lora
+seed: 44
+batch_size: 1
+iters: 732
+learning_rate: 0.00005
+num_layers: 8
+lora_parameters:
+  keys: [self_attn.q_proj, self_attn.v_proj]
+  rank: 8
+  dropout: 0.05
+  scale: 2.0
+mask_prompt: true
+max_seq_length: 384
+grad_checkpoint: true
+steps_per_report: 50
+steps_per_eval: 183
+val_batches: -1
+save_every: 366</pre><a href="banking-lora/configs/lora-v3.yaml">Open original file</a></details>
+<details><summary>v4 · lora-v4.yaml</summary><pre data-file="configs/lora-v4.yaml"># One pass over v4, starting from the v3 seven-label adapter.
+model: ./models/parent
+data: ./datasets/banking-v4
+resume_adapter_file: ./adapters/banking-v3/adapters.safetensors
+adapter_path: ./adapters/banking-v4
+train: true
+fine_tune_type: lora
+seed: 45
+batch_size: 1
+iters: 822
+learning_rate: 0.00005
+num_layers: 8
+lora_parameters:
+  keys: [self_attn.q_proj, self_attn.v_proj]
+  rank: 8
+  dropout: 0.05
+  scale: 2.0
+mask_prompt: true
+max_seq_length: 384
+grad_checkpoint: true
+steps_per_report: 50
+steps_per_eval: 274
+val_batches: -1
+save_every: 411</pre><a href="banking-lora/configs/lora-v4.yaml">Open original file</a></details>
+</div>
+<div class="records">
+<h3>What did the trainer read and save?</h3>
+<p class="note">The trainer saved the settings below alongside the learned weights. Compare the <code>data</code> path with the practice example from that folder. The saved <code>5e-05</code> learning rate equals <code>0.00005</code> in the YAML.</p>
+<details><summary>Saved v4 settings · adapter_config.json</summary><pre data-file="adapters/banking-v4/adapter_config.json">{
+    "adapter_path": "./adapters/banking-v4",
+    "batch_size": 1,
+    "clear_cache_threshold": 0,
+    "config": "configs/lora-v4.yaml",
+    "data": "./datasets/banking-v4",
+    "fine_tune_type": "lora",
+    "grad_accumulation_steps": 1,
+    "grad_checkpoint": true,
+    "iters": 822,
+    "learning_rate": 5e-05,
+    "lora_parameters": {
+        "keys": [
+            "self_attn.q_proj",
+            "self_attn.v_proj"
+        ],
+        "rank": 8,
+        "dropout": 0.05,
+        "scale": 2.0
+    },
+    "lr_schedule": null,
+    "mask_prompt": true,
+    "max_seq_length": 384,
+    "model": "./models/parent",
+    "num_layers": 8,
+    "optimizer": "adam",
+    "optimizer_config": {
+        "adam": {},
+        "adamw": {},
+        "muon": {},
+        "sgd": {},
+        "adafactor": {}
+    },
+    "project_name": null,
+    "report_to": null,
+    "resume_adapter_file": "./adapters/banking-v3/adapters.safetensors",
+    "save_every": 411,
+    "seed": 45,
+    "steps_per_eval": 274,
+    "steps_per_report": 50,
+    "test": false,
+    "test_batches": 500,
+    "train": true,
+    "trust_remote_code": false,
+    "val_batches": -1
+}</pre><a href="banking-lora/adapters/banking-v4/adapter_config.json">Open original file</a></details>
+<details class="rawrow"><summary>See the actual practice letter from line 250 of train.jsonl</summary>
+<p class="note">The file stores this record on one line. Here it spans several lines for readability. Look for the customer’s words in <code>user</code> and the correct box in <code>assistant</code>.</p>
+<pre>{
+  "source": "authored",
+  "contrast_group": "taxi",
+  "messages": [
+    {
+      "role": "system",
+      "content": "Route the customer message. Return exactly one label.\nchange_pin: The customer wants to change their card PIN.\ndeclined_card_payment: A card purchase was declined.\nfailed_transfer: An attempt to send money by bank transfer failed.\nlost_or_stolen_card: The customer's physical card was lost or stolen.\nrequest_refund: The customer wants a purchase refunded.\nout_of_scope: The request is clear and falls outside these five tasks.\nneeds_clarification: A supported task is plausible but the message lacks enough information to pick a route.\nChoose according to what the customer wants help with. Return only the label."
+    },
+    {
+      "role": "user",
+      "content": "I left my bank card in a cab and can't get it back."
+    },
+    {
+      "role": "assistant",
+      "content": "lost_or_stolen_card"
+    }
+  ]
+}</pre>
+</details>
+</div>
+</section>
+</div>
+<div class="sheet">
+<section id="results">
+<h2>Where did v4 improve, and what did it miss?</h2>
+<p>With the same seven-label prompt, v4 got 13 more of the 50 diagnostic tickets right than v3. It also missed three more of the 200 original banking tickets.</p>
+<table class="stack scores">
+<thead><tr><th>Model and prompt</th><th>Banking test<br>of 200</th><th>Clear cases<br>of 20</th><th>Unsupported<br>of 20</th><th>Vague<br>of 10</th><th>Diagnostic<br>of 50</th></tr></thead>
+<tbody>
+<tr><td>Qwen, five labels</td><td data-title="Banking test">147 / 200</td><td colspan="4">No saved diagnostic</td></tr>
+<tr><td>v1, five labels</td><td data-title="Banking test">197 / 200</td><td colspan="4">No saved diagnostic</td></tr>
+<tr><td>v2, five labels</td><td data-title="Banking test">198 / 200</td><td data-title="Clear cases">20 / 20</td><td data-title="Unsupported">0 / 20</td><td data-title="Vague">0 / 10</td><td data-title="Diagnostic">20 / 50</td></tr>
+<tr><td>v2, seven labels</td><td data-title="Banking test">147 / 200</td><td data-title="Clear cases">13 / 20</td><td data-title="Unsupported">0 / 20</td><td data-title="Vague">0 / 10</td><td data-title="Diagnostic">13 / 50</td></tr>
+<tr><td>v3, seven labels</td><td data-title="Banking test">198 / 200</td><td data-title="Clear cases">20 / 20</td><td data-title="Unsupported">6 / 20</td><td data-title="Vague">1 / 10</td><td data-title="Diagnostic">27 / 50</td></tr>
+<tr><td>v4, seven labels</td><td data-title="Banking test">195 / 200</td><td data-title="Clear cases">20 / 20</td><td data-title="Unsupported">13 / 20</td><td data-title="Vague">7 / 10</td><td data-title="Diagnostic">40 / 50</td></tr>
+</tbody></table>
+<p class="note">Each cell counts exact label matches. With the same five choices as Qwen, v1 corrected 51 mistakes and introduced one. The diagnostic total combines the clear, unsupported and vague cases. Changing only the v2 prompt left both new categories at zero correct.</p>
+<blockquote><p>"My phone was stolen, what should I do first?"</p><small>Expected <code>out_of_scope</code>. The v4 model predicted <code>lost_or_stolen_card</code>.</small></blockquote>
+<p>Of the 20 unsupported requests, v4 assigned five to a banking intent and asked for clarification on two. The 97.5% result covers only the original five-intent test. We reviewed these small sets repeatedly during development, so they cannot establish accuracy on new customer traffic.</p>
+<h3>Could the model get all three related messages right?</h3>
+<table class="compact">
+<thead><tr><th>Validation only</th><th class="num">Correct messages</th><th class="num">Perfect groups</th></tr></thead>
+<tbody><tr><td>v3</td><td class="num">19 / 30</td><td class="num">2 / 10</td></tr><tr><td>v4</td><td class="num">23 / 30</td><td class="num">5 / 10</td></tr></tbody>
+</table>
+<p class="note">These 10 groups came from v4 validation. A group counts only when the model gets all three labels right. These rows are separate from the 50 diagnostic and 200 test tickets.</p>
+</section>
+<footer>
+<h3>How to check the numbers</h3>
+<p>The tables recount saved predictions at commit <code>212be92</code>. The cab examples and refund response use local v4 inference. No new training run was needed.</p>
+<p><strong>Data and training.</strong> Under <code>banking-lora/</code>, see <a href="banking-lora/scripts/prepare_dataset.py">the split script</a>, <a href="banking-lora/datasets/banking-v4/train.jsonl">training rows</a>, <a href="banking-lora/datasets/banking-v4/valid.jsonl">validation rows</a>, <a href="banking-lora/configs/lora-v4.yaml">v4 settings</a> and <a href="banking-lora/adapters/banking-v4/adapter_config.json">adapter configuration</a>. Parameter counts come from the local parent and v4 Safetensors headers.</p>
+<p><strong>Predictions.</strong> <a href="banking-lora/results/error-analysis.csv">Qwen and v1</a>, <a href="banking-lora/results/scope-v2.csv">v2</a>, <a href="banking-lora/results/scope-v3.csv">v3</a>, <a href="banking-lora/results/contrast-baseline-v3.csv">v3 on the validation groups</a>, <a href="banking-lora/results/scope-v4.csv">v4</a>, <a href="banking-lora/scripts/evaluate_scope.py">scoring script</a> and <a href="banking-lora/app/main.py">FastAPI classifier</a>. Repository links work beside the project folder.</p>
+<p><strong>References.</strong> Hu et al., <a href="https://arxiv.org/abs/2106.09685">LoRA</a> (2021). <a href="https://huggingface.co/Qwen/Qwen2.5-0.5B-Instruct">Qwen2.5-0.5B-Instruct</a>. PolyAI and Casanueva et al., <a href="https://huggingface.co/datasets/PolyAI/banking77">BANKING77</a> (2020), <a href="https://creativecommons.org/licenses/by/4.0/">CC BY 4.0</a>. We filtered, split and reformatted the data and added original examples.</p>
+</footer>
+</div>
+</main>
+<script>
+const calculator=document.querySelector('#calculator');
+const rank=document.querySelector('#rank');
+function recalculate(){
+  const n=8*Number(rank.value)*(896+896+896+128);
+  document.querySelector('#count').textContent=n.toLocaleString('en-US')+' trainable parameters';
+  document.querySelector('#ratio').textContent=(100*n/494032768).toFixed(4)+'% of Qwen’s count';
+}
+rank.addEventListener('change',recalculate);
+recalculate();
+calculator.hidden=false;
+</script>
+</body>
+</html>
