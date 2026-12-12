@@ -1,0 +1,368 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>LoRA for beginners | Rank, parameters and training data</title>
+<style>
+:root{--ink:#172729;--green:#00695c;--pale:#e6f4ef;--soft:#f2f5f4;--muted:#4d6261;--rule:#c3cfcc}
+*{box-sizing:border-box}
+body{margin:0;background:white;color:var(--ink);font:16px/1.53 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:1030px;margin:auto;padding:0 32px 38px}
+header,nav,.controls,.middle,.controls label,.brand{display:flex;align-items:center;flex-wrap:wrap;gap:16px}
+header{justify-content:space-between;font-size:14px;padding:21px 0;border-bottom:1px solid var(--ink)}
+.brand{gap:9px;font-weight:700}
+a,summary{color:var(--green);text-underline-offset:3px}
+nav a{text-decoration:none}
+nav a:hover{text-decoration:underline}
+:focus-visible{outline:3px solid var(--green);outline-offset:3px}
+section{padding:30px 0;border-bottom:1px solid var(--rule);scroll-margin-top:6px}
+h1,h2,h3,figure,p,dl,dd{margin:0}
+h1,h2,h3{line-height:1.16;text-wrap:balance}
+h1{font-size:44px;font-weight:730}
+h2{font-size:27px;margin-bottom:12px}
+h3{font-size:19px;margin:21px 0 9px}
+p{max-width:80ch}
+.hero{display:grid;grid-template-columns:1.45fr 1fr;align-items:center;gap:20px}
+.hero svg{width:100%;max-width:390px;justify-self:center}
+.hero p{font-size:19px;margin-top:16px}
+.terms{display:grid;grid-template-columns:170px 1fr;margin-top:18px}
+.terms dt,.terms dd{padding:10px 0;border-top:1px solid var(--rule)}
+.terms dt{color:var(--green);font-weight:650}
+strong{font-weight:650}
+small,.note,figcaption,footer{font-size:14px;color:var(--muted);line-height:1.5}
+.note,figcaption{margin-top:10px}
+code{font:0.94em/1.48 ui-monospace,SFMono-Regular,Menlo,monospace;overflow-wrap:anywhere}
+table{border-collapse:collapse;width:100%;font-size:15px;margin-top:16px}
+td,th{padding:9px 12px;text-align:left;vertical-align:top}
+td:first-child,th:first-child{padding-left:0}
+td:last-child,th:last-child{padding-right:0}
+thead{border-bottom:1px solid var(--rule);color:var(--muted);font-size:14px}
+th{font-weight:620}
+tbody tr:nth-child(even){background:var(--soft)}
+.numbers td,.numbers th{text-align:right}
+.numbers td:first-child,.numbers th:first-child{text-align:left}
+.weights{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;margin:18px 0}
+.weights table{margin-top:0}
+.weights td,.weights th{padding-block:6px}
+.weight-example{padding:20px;background:var(--pale);border-radius:6px}
+.weight-example strong{display:block;margin:2px 0 8px;color:var(--green);font-size:30px}
+.weight-example p{font-size:15px}
+details{margin-top:12px}
+summary{font-weight:620;cursor:pointer;padding:6px 0}
+details p{font-size:15px;margin-top:4px}
+.path{display:grid;grid-template-columns:1fr auto 1fr auto 1fr;gap:10px;align-items:center;text-align:center;background:var(--soft);padding:20px;border-radius:6px;margin:16px 0 0}
+.path strong{display:block;font-size:24px}
+.path small{display:block}
+.middle{justify-content:center;gap:5px;margin:7px 0}
+.middle i{display:block;width:10px;height:21px;background:var(--green);border-radius:2px}
+.path .core{color:var(--green)}
+.arrow{font-size:22px}
+.calc{margin-top:16px;padding:20px 24px;border:1px solid var(--rule);border-radius:6px}
+.controls{justify-content:space-between;gap:14px}
+.controls label{gap:10px;font-size:15px;font-weight:620}
+select{font:inherit;padding:7px 10px;border:1px solid #81938f;background:#fff;border-radius:5px;color:var(--ink)}
+.result{display:grid;grid-template-columns:1.25fr 1fr;gap:16px;margin-top:18px;padding-top:14px;border-top:1px solid var(--rule)}
+.result strong{display:block;font-size:30px;color:var(--green);line-height:1.25}
+.result span{display:block;font-size:15px}
+.result small{display:block;margin-top:4px}
+#interpret{font-size:15px;padding:12px 14px;background:var(--pale);margin-top:14px;max-width:none}
+[hidden]{display:none!important}
+.cab td:first-child{width:52%}
+.cab td:last-child{width:23%}
+.cab code{font-size:14px}
+.cab td{vertical-align:middle}
+.steps{display:grid;grid-template-columns:110px 1fr;gap:9px 18px;margin:18px 0}
+.steps dt{color:var(--green);font-weight:650}
+.callout{margin:18px 0 0;padding:4px 0 4px 18px;border-left:3px solid var(--green)}
+.callout h3{margin:0 0 6px}
+footer{padding-top:20px}
+footer p{max-width:none;margin-bottom:8px}
+@media(max-width:760px){
+main{padding:0 18px 24px}
+header{gap:11px;padding:16px 0}
+nav{gap:10px 14px}
+h1{font-size:34px}
+h2{font-size:24px}
+.hero,.weights{grid-template-columns:1fr;gap:14px}
+.hero svg{max-width:315px}
+.hero p{font-size:18px}
+section{padding:24px 0}
+.terms{display:block;margin-top:10px}
+.terms dt{padding:9px 0 1px}
+.terms dd{border:0;padding:0 0 9px}
+th,td{padding:8px 5px}
+table{font-size:14px}
+thead{font-size:13px}
+.weight-example{padding:14px}
+.calc{padding:15px}
+.controls label{justify-content:space-between;width:100%}
+.result{display:block}
+.result div+div{margin-top:12px}
+.result strong{font-size:26px}
+.path{grid-template-columns:1fr;gap:7px;padding:14px}
+.path strong{font-size:20px}
+.arrow{transform:rotate(90deg);line-height:1.1}
+.cab,.cab tbody,.cab tr,.cab td,.cab td:first-child,.cab td:last-child{display:block;width:100%}
+.cab thead{position:absolute;clip-path:inset(50%);width:1px;height:1px;overflow:hidden}
+.cab tr{padding:12px;border-top:1px solid var(--rule)}
+.cab td{padding:3px 0;font-size:15px}
+.cab td:nth-child(2){color:var(--green);font-weight:650}
+.steps{grid-template-columns:1fr;gap:2px}
+.steps dd{margin-bottom:8px}
+}
+@page{size:A4;margin:15mm}
+@media print{
+body{font-size:11pt;line-height:1.4;print-color-adjust:exact;-webkit-print-color-adjust:exact}
+main{padding:0}
+header{padding:0 0 9px}
+nav,.calc{display:none}
+.sheet+.sheet{break-before:page}
+section{padding:15px 0}
+h1{font-size:26pt}
+h2{font-size:18pt;margin-bottom:7px}
+h3{font-size:13pt;margin-top:14px}
+.hero p{font-size:12pt}
+.terms{grid-template-columns:128px 1fr}
+.terms dt,.terms dd,td,th{padding-block:6px}
+table,details p,.cab code{font-size:10pt}
+small,.note,figcaption,footer,thead{font-size:9pt}
+table,.path,.steps{margin:10px 0}
+.weights{gap:18px}
+.weight-example{padding:10px}
+.weight-example strong{font-size:18pt}
+details::details-content{display:block;content-visibility:visible}
+summary{list-style:none}
+footer{padding-top:9px}
+ .sheet p{max-width:none}
+ .sheet:not(:first-child){font-size:10.4pt;line-height:1.32}
+ .sheet:not(:first-child) section{padding:10px 0}
+ .sheet:not(:first-child) td,.sheet:not(:first-child) th{padding-block:4px}
+ .sheet:not(:first-child) h2{font-size:16pt}
+ .sheet:not(:first-child) h3{margin:10px 0 5px}
+ .sheet:not(:first-child) summary{font-size:10pt;padding:3px 0}
+ .path{padding:12px}
+ .steps{grid-template-columns:68px 1fr;gap:5px 10px}
+ .callout{margin:10px 0 0;padding:0 0 0 12px}
+ .sheet:not(:first-child) details{margin-top:7px}
+ .sheet:not(:first-child) details p{font-size:9.5pt}
+ .sheet:not(:first-child) .note{margin-top:6px}
+ footer p{margin-bottom:4px}
+}
+</style>
+</head>
+<body>
+<main>
+<div class="sheet">
+<header>
+<div class="brand"><svg width="28" height="26" viewBox="0 0 28 26" role="img" aria-label="Two paths merge into one"><path d="M1 5H12Q17 5 17 10V13H27" stroke="#172729" stroke-width="3" fill="none"/><path d="M1 21H12Q17 21 17 16V13H27" stroke="#00695c" stroke-width="3" fill="none"/></svg>LoRA for beginners</div>
+<nav aria-label="Guide sections"><a href="#weights">Parameters</a><a href="#rank">Rank</a><a href="#practice">Training data</a><a href="#choice">What to try</a></nav>
+</header>
+<section>
+<div class="hero">
+<div>
+<h1>How rank, parameters and training data fit together</h1>
+<p>Pip can read letters but sometimes picks the wrong box. We train a little green helper to guide Pip’s arm.</p>
+</div>
+<svg viewBox="0 0 370 218" role="img" aria-labelledby="pipTitle pipDesc" xmlns="http://www.w3.org/2000/svg">
+<title id="pipTitle">Pip sorts a letter with a little help</title>
+<desc id="pipDesc">A small green helper clips onto Pip’s arm. The robot holds a letter above the Money back box beside the Lost card box.</desc>
+<g stroke="#172729" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" fill="#fff">
+<path d="M11 193H360" stroke="#c3cfcc"/>
+<path d="M65 152v31m37-31v31" stroke-width="14"/>
+<path d="M45 192q-1-14 14-14h15v14zm49 0v-14h14q13 0 14 14z" fill="#e6f4ef"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke-width="15"/>
+<path d="M52 114Q20 122 26 151M121 114Q164 104 195 73" fill="none" stroke="#e6f4ef" stroke-width="9"/>
+<path d="M16 165a12 12 0 1 1 21-3l-8-5-6 2z"/>
+<rect x="44" y="94" width="81" height="68" rx="15" fill="#e6f4ef"/>
+<path d="M63 127h41M63 136h27M84 40V22"/>
+<circle cx="84" cy="17" r="7" fill="#00695c"/>
+<rect x="25" y="51" width="119" height="30" rx="10" fill="#e6f4ef"/>
+<rect x="34" y="34" width="101" height="68" rx="21"/>
+<g fill="#172729" stroke="none"><ellipse cx="72" cy="64" rx="5" ry="8"/><ellipse cx="111" cy="64" rx="5" ry="8"/></g>
+<path d="M84 79q9 10 18 0" fill="none"/>
+<g transform="rotate(-29 155 99)">
+<rect x="137" y="80" width="36" height="38" rx="8" fill="#00695c"/>
+<path d="M147 92v4m15-4v4m-13 7q6 6 11 0" stroke="white" fill="none"/></g>
+<g transform="rotate(12 214 78)"><rect x="188" y="59" width="55" height="38" rx="4"/><path d="M190 62l25 18 26-18" fill="#e6f4ef"/></g>
+<path d="M250 82q15 27-23 38m6-13-6 13 14 3" stroke="#00695c" fill="none"/>
+<rect x="148" y="134" width="111" height="58" rx="6" fill="#e6f4ef" stroke="#00695c"/>
+<rect x="270" y="134" width="91" height="58" rx="6" fill="#f2f5f4"/>
+<path d="M177 148h53m64 0h43" stroke-width="6"/>
+</g>
+<g font-family="system-ui,sans-serif" font-size="15" font-weight="650" text-anchor="middle">
+<text x="204" y="177" fill="#00695c">Money back</text><text x="316" y="177" fill="#172729">Lost card</text>
+</g></svg>
+</div>
+<p class="note">Pip is our language model, Qwen. The clip-on helper is the adapter we train using LoRA, short for Low-Rank Adaptation.</p>
+<dl class="terms">
+<dt>Training data</dt><dd>The practice letters and their correct boxes. In our final round we used <strong>822 examples</strong>.</dd>
+<dt>Parameters</dt><dd>The settings of the helper’s tiny adjustable knobs. Our adapter has <strong>180,224 weights</strong> that training can adjust.</dd>
+<dt>Rank</dt><dd>The number of values the helper can pass through its narrowest point at once. We chose <strong>rank 8</strong>.</dd>
+</dl>
+</section>
+<section id="weights">
+<h2>What does one number in the CSV mean?</h2>
+<p>Each row in the weights CSV describes one adjustable number, called a <strong>parameter</strong>. Think of a volume knob. Its setting tells the model how strongly one input contributes to a calculation.</p>
+<div class="weights">
+<div>
+<table class="numbers">
+<thead><tr><th scope="col">Position in A</th><th scope="col">Step 411</th><th scope="col">Step 822</th></tr></thead>
+<tbody>
+<tr><th scope="row"><code>A[0][0]</code></th><td>0.037435</td><td>0.038389</td></tr>
+<tr><th scope="row"><code>A[0][1]</code></th><td>0.035711</td><td>0.037210</td></tr>
+<tr><th scope="row"><code>A[0][2]</code></th><td>-0.015930</td><td>-0.016727</td></tr>
+<tr><th scope="row"><code>A[0][3]</code></th><td>-0.010286</td><td>-0.008340</td></tr>
+
+</tbody>
+</table>
+<p class="note">Four weights from the first row of matrix A in layer 16’s query projection. Both snapshots show the same positions, rounded to six decimal places.</p>
+</div>
+<div class="weight-example">
+<small>First weight at step 411</small>
+<strong>0.037434503</strong>
+<p>Imagine the input is 2. This weight contributes about <strong style="display:inline;font-size:inherit">0.074869</strong> to a sum. Other weights contribute their own amounts. Together they help shape the answer.</p>
+</div>
+</div>
+<p>A weight can be positive or negative. You can’t tell whether a message means “refund” from a single number. That decision depends on many numbers working together.</p>
+<details>
+<summary>How do I find this weight in my spreadsheet?</summary>
+<p>The table above shows four rows from the local export <code>step-411-weights.csv</code>. The first row reads <code>16, q_proj, lora_a, 0, 0, 0.037434503</code>. The first five fields locate the knob and the last gives its setting. Row and column numbers start at zero.</p>
+</details>
+</section>
+</div>
+<div class="sheet">
+<section id="rank">
+<h2>Why does rank 8 need so many weights?</h2>
+<p>Imagine Pip’s helper can pass eight numbers through a little window. It needs many knobs to decide what goes into those eight numbers and how to use them on the other side.</p>
+<figure>
+<div class="path">
+<div><strong>896 inputs</strong><small>One piece of a message</small></div>
+<span class="arrow" aria-hidden="true">→</span>
+<div class="core"><strong>8 values</strong><div class="middle" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></div><small>Rank 8</small></div>
+<span class="arrow" aria-hidden="true">→</span>
+<div><strong>896 outputs</strong><small>A correction for Qwen</small></div>
+</div>
+<figcaption>One query calculation. The eight values in the middle depend on the message. The weights that produce them stay fixed while the app reads new messages.</figcaption>
+</figure>
+<h3>Count the knobs in one correction</h3>
+<p>A matrix is a grid of numbers. Matrix A takes 896 input values and makes 8 new ones. Matrix B uses those 8 values to make a correction for each of the 896 outputs.</p>
+<table class="numbers">
+<thead><tr><th>One query</th><th>Matrix A</th><th>Matrix B</th><th>Total weights</th></tr></thead>
+<tbody>
+<tr><th scope="row">Rank 8</th><td>896 × 8</td><td>8 × 896</td><td>14,336</td></tr>
+<tr><th scope="row">Rank 16</th><td>896 × 16</td><td>16 × 896</td><td>28,672</td></tr>
+</tbody>
+</table>
+<details>
+<summary>How do we get 180,224 weights across the whole adapter?</summary>
+<p>In each of the last eight layers, we adjusted two calculations. The query helps decide which words matter. The value carries information from those words. It has only 128 output positions in this model.</p>
+<table class="numbers">
+<thead><tr><th>Rank 8</th><th>Calculation</th><th>Weights</th></tr></thead>
+<tbody>
+<tr><th scope="row">Query</th><td>896 × 8 + 8 × 896</td><td>14,336</td></tr>
+<tr><th scope="row">Value</th><td>896 × 8 + 8 × 128</td><td>8,192</td></tr>
+<tr><th scope="row">One layer</th><td>14,336 + 8,192</td><td>22,528</td></tr>
+<tr><th scope="row">Eight layers</th><td>22,528 × 8</td><td><strong>180,224</strong></td></tr>
+</tbody>
+</table>
+<p class="note">The two 8s are separate choices. Rank sets the width of each correction. Layer count sets how many places get the correction. The seven possible ticket labels are another choice.</p>
+</details>
+</section>
+<section id="calculator">
+<h2>Does twice the rank require twice the data?</h2>
+<p><strong>No.</strong> Keep the same layers and projections, and doubling rank doubles the trainable weights. You can still use 822 practice letters. A wider helper can learn more patterns, but it can also memorize examples and miss new ones.</p>
+<div class="calc" id="live" hidden>
+<div class="controls">
+<label for="r">Rank <select id="r"><option>2</option><option>4</option><option value="8" selected>8 (our run)</option><option>16</option><option>32</option><option>64</option></select></label>
+<label for="n">Practice letters <select id="n"><option>411</option><option value="822" selected>822 (our run)</option><option value="1644">1,644</option><option value="2466">2,466</option></select></label>
+</div>
+<div aria-live="polite" aria-atomic="true">
+<div class="result">
+<div><strong id="total">180,224</strong><span>Trainable weights</span><small id="formula">22,528 × 8 across all layers</small></div>
+<div><strong id="updates">822</strong><span>Updates in one pass</span><small>One practice letter per update</small></div>
+</div>
+<p id="interpret">This is our v4 setup. Try rank 16 and leave the practice letters at 822.</p>
+</div>
+</div>
+<table class="numbers">
+<thead><tr><th>One pass</th><th>Rank</th><th>Weights</th><th>Examples</th></tr></thead>
+<tbody>
+<tr><th scope="row">Our v4 run</th><td>8</td><td>180,224</td><td>822</td></tr>
+<tr><th scope="row">Double rank</th><td>16</td><td>360,448</td><td>822</td></tr>
+<tr><th scope="row">Double data</th><td>8</td><td>180,224</td><td>1,644</td></tr>
+</tbody>
+</table>
+<p class="note">Only the first row describes our run. These calculations assume one full pass and one ticket per update. To find out how accurate the other setups are, we would need to train and test them.</p>
+</section>
+</div>
+<div class="sheet">
+<section id="practice">
+<h2>What can a practice letter teach Pip?</h2>
+<p>Look at these three real training examples. They all mention a cab. The important clue is what the customer left behind and what they want help with.</p>
+<table class="cab">
+<thead><tr><th>Customer’s message</th><th>Correct box</th><th>Why?</th></tr></thead>
+<tbody>
+<tr><td>I left my bank card in a cab and can&#x27;t get it back.</td><td><code>lost_or_stolen_card</code></td><td>The card is missing.</td></tr>
+<tr><td>I left my phone in a cab and want to revoke its app access.</td><td><code>out_of_scope</code></td><td>App access falls outside our five tasks.</td></tr>
+<tr><td>Something I use for banking got left in a cab last night.</td><td><code>needs_clarification</code></td><td>Which item did they lose?</td></tr>
+
+</tbody>
+</table>
+<details>
+<summary>Did our trained model get all three right?</summary>
+<p>It got the card and phone right in our local check. For the third ticket it chose <code>out_of_scope</code>. It should have asked what went missing. Even a message seen in training can still cause a mistake.</p>
+</details>
+<h3>How does one example change the helper?</h3>
+<dl class="steps">
+<dt>Read</dt><dd>Qwen reads the instructions and the message. For the card example, we supply <code>lost_or_stolen_card</code> as the answer to learn.</dd>
+<dt>Check</dt><dd>The model predicts each next piece of the answer. A score called <strong>loss</strong> gets larger when the model gives the correct piece a low probability.</dd>
+<dt>Adjust</dt><dd>The trainer works out which way to turn the knobs to reduce that error. It updates the adapter while Qwen’s 494,032,768 original weights stay frozen.</dd>
+</dl>
+<p class="note">A full pass through the practice letters is an epoch. For v4 we continued from v3 for one epoch, with 822 training rows and 142 separate validation rows to check progress.</p>
+</section>
+<section id="choice">
+<h2>What should we try next?</h2>
+<p>I’d start with more varied examples at rank 8. In one test, the model labeled “My phone was stolen, what should I do first?” as a lost card. A useful exercise is to keep the wording similar and change just the missing item.</p>
+<table class="numbers">
+<thead><tr><th>Correct answers</th><th>v3 (rank 8)</th><th>v4 (rank 8)</th></tr></thead>
+<tbody>
+<tr><th scope="row">Five banking tasks</th><td>198 / 200</td><td>195 / 200</td></tr>
+<tr><th scope="row">Unsupported requests</th><td>6 / 20</td><td>13 / 20</td></tr>
+<tr><th scope="row">Vague messages</th><td>1 / 10</td><td>7 / 10</td></tr>
+</tbody>
+</table>
+<p class="note">These are metrics, the model’s exam scores. V4 added 90 practice letters and another round of training. The small, repeatedly reviewed tests show a tradeoff. They cannot tell us which change caused it.</p>
+<div class="callout">
+<h3>How can we test that idea fairly?</h3>
+<p>Compare ranks 8 and 16 on the same examples, then try both with more varied examples. Start each run from the same frozen Qwen with a fresh adapter. Keep the training schedule comparable and judge all four on the same fresh tickets.</p>
+</div>
+</section>
+<footer>
+<p>For the full project walkthrough, open the <a href="lora-training-report.html">banking LoRA report</a>. The method comes from <a href="https://arxiv.org/abs/2106.09685">Hu et al. on Low-Rank Adaptation</a>.</p>
+<p>Local evidence includes the <a href="banking-lora/configs/lora-v4.yaml">v4 training settings</a>, <a href="banking-lora/datasets/banking-v4/train.jsonl">practice letters</a>, <a href="banking-lora/adapters/banking-v4/adapter_config.json">adapter settings</a> and saved predictions for <a href="banking-lora/results/scope-v3.csv">v3</a> and <a href="banking-lora/results/scope-v4.csv">v4</a> using the same seven-label prompt. The guide works offline. Local file links assume the project folder is beside it.</p>
+</footer>
+</div>
+</main>
+<script>
+const el=id=>document.getElementById(id);
+const format=n=>n.toLocaleString('en-US');
+function showCounts(){
+ const rank=Number(el('r').value), examples=Number(el('n').value);
+ const perLayer=rank*(896+896+896+128);
+ el('total').textContent=format(8*perLayer);
+ el('formula').textContent=format(perLayer)+' per layer × 8 layers';
+ el('updates').textContent=format(examples);
+ const size=rank===8?'The helper has the same number of weights as v4.':
+   'The helper has '+(rank/8)+'× as many weights as v4.';
+ const work=examples===822?'One pass still takes 822 updates.':
+   'One pass takes '+format(examples)+' updates instead of 822.';
+ el('interpret').textContent=rank===8 && examples===822?
+   'This is our v4 setup. Try rank 16 and leave the practice letters at 822.':size+' '+work;
+}
+for(const id of ['r','n']) el(id).addEventListener('change',showCounts);
+showCounts();
+el('live').hidden=false;
+</script>
+</body>
+</html>
